@@ -170,6 +170,19 @@ const CITY = Object.freeze({
   DEHRADUN: 'dehradun',
 });
 
+const AMENITIES = Object.freeze({
+  SWIMMING_POOL: 'swimming_pool',
+  GYM: 'gym',
+  PARKING: 'parking',
+  SECURITY: 'security',
+  PLAY_AREA: 'play_area',
+});
+
+const PROPERTY_MEDIA_TYPES = Object.freeze({
+  IMAGE: 'image',
+  VIDEO: 'video',
+  TOUR_360: 'tour_360',
+});
 
 module.exports = {
     USER_ROLES,
@@ -184,5 +197,7 @@ module.exports = {
     PROPERTY_STATUS,
     COUNTRY,
     STATE,
-    CITY
+    CITY,
+    AMENITIES,
+    PROPERTY_MEDIA_TYPES,
 }

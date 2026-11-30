@@ -26,6 +26,11 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'developer_id',
         as: 'documents'
       });
+
+      DeveloperProfile.hasMany(models.Property, {
+        foreignKey: 'developer_id',
+        as: 'properties'
+      });
     }
   }
   DeveloperProfile.init({
