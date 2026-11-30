@@ -1,11 +1,11 @@
-const {StatusCodes} = require('http-status-codes');
+const { STATUS_CODES } = require("../constants")
 
 const info = (req,res) => {
-    return res.status(StatusCodes.OK).json({
+    return res.status(STATUS_CODES.OK).json({
         success: true,
         message: 'API is live',
-        error: {},
-        data: {}
+        error: [],
+        data: []
     })
 }
 

@@ -193,6 +193,11 @@ const PROPERTY_DOCUMENT_TYPES = Object.freeze({
   OTHER: 'other'
 });
 
+const OTP_PURPOSES = Object.freeze({
+  PASSWORD_RESET: 'password_reset',
+  EMAIL_VERIFICATION: 'email_verification',
+});
+
 module.exports = {
     USER_ROLES,
     COUNTRY_CODES,
@@ -210,4 +215,5 @@ module.exports = {
     AMENITIES,
     PROPERTY_MEDIA_TYPES,
     PROPERTY_DOCUMENT_TYPES,
+    OTP_PURPOSES
 }
