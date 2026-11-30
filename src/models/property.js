@@ -31,6 +31,16 @@ module.exports = (sequelize, DataTypes) => {
         otherKey: 'buyer_id',
         as: 'favoritedBy'
       });
+
+      Property.hasMany(models.PropertyConfiguration, {
+        foreignKey: "property_id",
+        as: "configurations",
+      });
+
+      Property.hasMany(models.PropertyMedia, {
+        foreignKey: "property_id",
+        as: "media",
+      });
     }
   }
   Property.init(
