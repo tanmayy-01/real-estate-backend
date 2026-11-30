@@ -184,6 +184,15 @@ const PROPERTY_MEDIA_TYPES = Object.freeze({
   TOUR_360: 'tour_360',
 });
 
+const PROPERTY_DOCUMENT_TYPES = Object.freeze({
+  RERA_CERTIFICATE: 'rera_certificate',
+  FLOOR_PLAN: 'floor_plan',
+  BROCHURE: 'brochure',
+  OWNERSHIP_DEED: 'ownership_deed',
+  NOC: 'noc',
+  OTHER: 'other'
+});
+
 module.exports = {
     USER_ROLES,
     COUNTRY_CODES,
@@ -200,4 +209,5 @@ module.exports = {
     CITY,
     AMENITIES,
     PROPERTY_MEDIA_TYPES,
+    PROPERTY_DOCUMENT_TYPES
 }

@@ -41,6 +41,11 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: "property_id",
         as: "media",
       });
+
+      Property.hasMany(models.PropertyDocument, {
+        foreignKey: "property_id",
+        as: "documents",
+      });
     }
   }
   Property.init(
