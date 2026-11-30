@@ -2,7 +2,8 @@
 const {
   Model
 } = require('sequelize');
-import { COUNTRY_CODES } from '../constants';
+const { COUNTRY_CODES } = require('../constants');
+
 module.exports = (sequelize, DataTypes) => {
   class BuyerProfile extends Model {
     /**
