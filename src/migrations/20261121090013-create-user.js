@@ -24,7 +24,8 @@ module.exports = {
       },
       phone_number: {
         type: Sequelize.STRING,
-        allowNull: false
+        allowNull: false,
+        unique: true
       },
       avatar_url: {
         type: Sequelize.STRING,

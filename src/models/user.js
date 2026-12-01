@@ -48,7 +48,8 @@ module.exports = (sequelize, DataTypes) => {
     },
     phone_number: {
       type: DataTypes.STRING,
-      allowNull: false
+      allowNull: false,
+      unique: true
     },
     avatar_url: {
       type: DataTypes.STRING,
