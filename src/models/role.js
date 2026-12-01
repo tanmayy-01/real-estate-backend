@@ -23,7 +23,8 @@ module.exports = (sequelize, DataTypes) => {
   Role.init({
     name: {
       type: DataTypes.ENUM(...Object.values(USER_ROLES)),
-      allowNull: false
+      allowNull: false,
+      unique: true
     }
   }, {
     sequelize,
