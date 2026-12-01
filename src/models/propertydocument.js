@@ -2,7 +2,7 @@
 const {
   Model
 } = require('sequelize');
-import { PROPERTY_DOCUMENT_TYPES, STATUS } from '../constants';
+const { PROPERTY_DOCUMENT_TYPES, STATUS } = require('../constants');
 module.exports = (sequelize, DataTypes) => {
   class PropertyDocument extends Model {
     /**

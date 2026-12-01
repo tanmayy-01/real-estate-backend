@@ -44,7 +44,6 @@ module.exports = (sequelize, DataTypes) => {
     sequelize,
     modelName: 'Otp',
     tableName: 'otps',
-    underscored: true
   });
   return Otp;
 };

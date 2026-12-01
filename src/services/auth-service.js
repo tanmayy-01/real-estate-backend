@@ -1,0 +1,256 @@
+const { sequelize } = require('../models');
+const { STATUS_CODES, OTP_PURPOSES, USER_ROLES } = require('../constants');
+const { Logger } = require('../config');
+const {
+    UserRepository,
+    RoleRepository,
+    UserRoleRepository,
+    OtpRepository,
+    DeveloperDocumentRepository,
+} = require('../repositories');
+const {
+    AppError,
+    hashPassword,
+    comparePassword,
+    generateToken,
+    generateOtp,
+    sendOtpEmail,
+} = require('../utils');
+
+const OTP_EXPIRY_MINUTES = Number(process.env.OTP_EXPIRY_MINUTES) || 10;
+
+class AuthService {
+    constructor() {
+        this.userRepository = new UserRepository();
+        this.roleRepository = new RoleRepository();
+        this.userRoleRepository = new UserRoleRepository();
+        this.otpRepository = new OtpRepository();
+        this.developerDocumentRepository = new DeveloperDocumentRepository();
+    }
+
+    async _issueOtp(email, purpose, transaction) {
+        await this.otpRepository.invalidateActiveOtps(email, purpose, { transaction });
+
+        const otp = generateOtp(6);
+        const otpHash = await hashPassword(otp);
+        const expiresAt = new Date(Date.now() + OTP_EXPIRY_MINUTES * 60 * 1000);
+
+        await this.otpRepository.create(
+            {
+                email,
+                otp_hash: otpHash,
+                purpose,
+                expires_at: expiresAt,
+                is_used: false,
+            },
+            { transaction }
+        );
+
+        return otp;
+    }
+
+    async _sendOtpSafely({ to, fullName, otp }) {
+        try {
+            await sendOtpEmail({
+                to,
+                fullName,
+                otp,
+                expiresInMinutes: OTP_EXPIRY_MINUTES,
+            });
+            return true;
+        } catch (error) {
+            Logger.error(`Failed to send OTP email to ${to}: ${error.message}`);
+            return false;
+        }
+    }
+
+    _sanitizeUser(user, roles = []) {
+        return {
+            id: user.id,
+            full_name: user.full_name,
+            email: user.email,
+            phone_number: user.phone_number,
+            avatar_url: user.avatar_url || null,
+            is_privacy_accepted: Boolean(user.is_privacy_accepted),
+            is_verified: Boolean(user.is_verified),
+            roles,
+            createdAt: user.createdAt,
+        };
+    }
+
+    async _resolveNextStep(user, roles) {
+        if (!user.is_verified) {
+            return 'otp_verification';
+        }
+        if (roles.includes(USER_ROLES.DEVELOPER)) {
+            if (!user.developerProfile) {
+                return 'professional_info';
+            }
+            const docsCount = await this.developerDocumentRepository.count({
+                where: { developer_id: user.id },
+            });
+            if (docsCount === 0) {
+                return 'document_upload';
+            }
+        }
+        return 'completed';
+    }
+
+    /**
+     * Step 1: Register basic user details, assign role, and send verification OTP.
+     */
+    async signup({ full_name, email, phone_number, password, role, is_privacy_accepted }) {
+        const { user, otp } = await sequelize.transaction(async (transaction) => {
+            const existingUser = await this.userRepository.findByEmailOrPhone(
+                email,
+                phone_number,
+                { transaction }
+            );
+
+            if (existingUser) {
+                const field = existingUser.email === email ? 'email' : 'phone number';
+                throw new AppError(
+                    `An account with this ${field} already exists`,
+                    STATUS_CODES.CONFLICT
+                );
+            }
+
+            const roleRecord = await this.roleRepository.findByName(role, { transaction });
+            if (!roleRecord) {
+                throw new AppError(
+                    `Role '${role}' is not configured in the system`,
+                    STATUS_CODES.BAD_REQUEST
+                );
+            }
+
+            const passwordHash = await hashPassword(password);
+            const createdUser = await this.userRepository.create(
+                {
+                    full_name,
+                    email,
+                    phone_number,
+                    password_hash: passwordHash,
+                    is_privacy_accepted: Boolean(is_privacy_accepted),
+                    is_verified: false,
+                },
+                { transaction }
+            );
+
+            await this.userRoleRepository.create(
+                {
+                    user_id: createdUser.id,
+                    role_id: roleRecord.id,
+                },
+                { transaction }
+            );
+
+            const generatedOtp = await this._issueOtp(
+                email,
+                OTP_PURPOSES.EMAIL_VERIFICATION,
+                transaction
+            );
+
+            return { user: createdUser, otp: generatedOtp };
+        });
+
+        const otpSent = await this._sendOtpSafely({
+            to: user.email,
+            fullName: user.full_name,
+            otp,
+        });
+
+        return {
+            user: this._sanitizeUser(user, [role]),
+            otp_sent: otpSent,
+            next_step: 'otp_verification',
+        };
+    }
+
+    /**
+     * Step 2: Verify OTP, mark email verified, and issue JWT for subsequent onboarding steps.
+     */
+    async verifyOtp({ email, otp, purpose = OTP_PURPOSES.EMAIL_VERIFICATION }) {
+        const user = await this.userRepository.findByEmailWithRoles(email);
+        if (!user) {
+            throw new AppError('User not found', STATUS_CODES.NOT_FOUND);
+        }
+
+        const otpRecord = await this.otpRepository.findLatestValidOtp(email, purpose);
+        if (!otpRecord) {
+            throw new AppError('OTP is invalid or has expired', STATUS_CODES.BAD_REQUEST);
+        }
+
+        const isMatch = await comparePassword(otp, otpRecord.otp_hash);
+        if (!isMatch) {
+            throw new AppError('Invalid OTP', STATUS_CODES.BAD_REQUEST);
+        }
+
+        const updatedUser = await sequelize.transaction(async (transaction) => {
+            await this.otpRepository.update(
+                otpRecord.id,
+                { is_used: true },
+                { transaction }
+            );
+
+            if (purpose === OTP_PURPOSES.EMAIL_VERIFICATION && !user.is_verified) {
+                await this.userRepository.update(
+                    user.id,
+                    { is_verified: true },
+                    { transaction }
+                );
+                user.is_verified = true;
+            }
+
+            return user;
+        });
+
+        const roles = (updatedUser.roles || []).map((r) => r.name);
+        const token = generateToken({
+            id: updatedUser.id,
+            email: updatedUser.email,
+            role: roles[0] || null,
+            roles,
+        });
+
+        const nextStep = await this._resolveNextStep(updatedUser, roles);
+
+        return {
+            user: this._sanitizeUser(updatedUser, roles),
+            token,
+            next_step: nextStep,
+        };
+    }
+
+    /**
+     * Issue a fresh OTP for an unverified user (or password reset flow).
+     */
+    async resendOtp({ email, purpose = OTP_PURPOSES.EMAIL_VERIFICATION }) {
+        const user = await this.userRepository.findByEmail(email);
+        if (!user) {
+            throw new AppError('User not found', STATUS_CODES.NOT_FOUND);
+        }
+
+        if (purpose === OTP_PURPOSES.EMAIL_VERIFICATION && user.is_verified) {
+            throw new AppError('Email is already verified', STATUS_CODES.BAD_REQUEST);
+        }
+
+        const otp = await sequelize.transaction(async (transaction) => {
+            return await this._issueOtp(email, purpose, transaction);
+        });
+
+        const otpSent = await this._sendOtpSafely({
+            to: user.email,
+            fullName: user.full_name,
+            otp,
+        });
+
+        return {
+            email: user.email,
+            purpose,
+            otp_sent: otpSent,
+            expires_in_minutes: OTP_EXPIRY_MINUTES,
+        };
+    }
+}
+
+module.exports = AuthService;

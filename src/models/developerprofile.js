@@ -2,7 +2,7 @@
 const {
   Model
 } = require('sequelize');
-import { COMPANY_TYPES } from '../constants';
+const { COMPANY_TYPES } = require('../constants');
 module.exports = (sequelize, DataTypes) => {
   class DeveloperProfile extends Model {
     /**
@@ -63,7 +63,6 @@ module.exports = (sequelize, DataTypes) => {
     sequelize,
     modelName: 'DeveloperProfile',
     tableName: 'developer_profiles',
-    underscored: true
   });
   return DeveloperProfile;
 };

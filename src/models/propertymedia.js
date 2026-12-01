@@ -2,7 +2,7 @@
 const {
   Model
 } = require('sequelize');
-import { PROPERTY_MEDIA_TYPES } from '../constants';
+const { PROPERTY_MEDIA_TYPES } = require('../constants');
 module.exports = (sequelize, DataTypes) => {
   class PropertyMedia extends Model {
     /**

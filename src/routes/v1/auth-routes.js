@@ -1,3 +1,16 @@
-const express = require("express");
+const express = require('express');
+const { AuthController } = require('../../controllers');
+const { validateRequest } = require('../../middlewares');
+const {
+    signupSchema,
+    verifyOtpSchema,
+    resendOtpSchema,
+} = require('../../validators');
 
 const router = express.Router();
+
+router.post('/signup', validateRequest(signupSchema), AuthController.signup);
+router.post('/verify-otp', validateRequest(verifyOtpSchema), AuthController.verifyOtp);
+router.post('/resend-otp', validateRequest(resendOtpSchema), AuthController.resendOtp);
+
+module.exports = router;

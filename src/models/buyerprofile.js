@@ -38,7 +38,6 @@ module.exports = (sequelize, DataTypes) => {
     sequelize,
     modelName: 'BuyerProfile',
     tableName: 'buyer_profiles',
-    underscored: true
   });
   return BuyerProfile;
 };

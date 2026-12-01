@@ -1,15 +1,49 @@
-const { STATUS_CODES } = require("../constants");
+const { STATUS_CODES } = require('../constants');
+const { AuthService } = require('../services');
+const { successResponse } = require('../utils');
 
-const signup = async(req,res) => {
+const authService = new AuthService();
+
+const signup = async (req, res, next) => {
     try {
-        const { email, phone_number, password } = req.body;
-        // Your signup logic here
-        res.status(STATUS_CODES.CREATED).json({ message: "Signup successful" });
+        const result = await authService.signup(req.body);
+        return res
+            .status(STATUS_CODES.CREATED)
+            .json(
+                successResponse(
+                    'Signup successful. Please verify your email with the OTP sent.',
+                    result
+                )
+            );
     } catch (error) {
-        res.status(STATUS_CODES.BAD_REQUEST).json({ message: "Signup failed" });
+        next(error);
     }
-}
+};
+
+const verifyOtp = async (req, res, next) => {
+    try {
+        const result = await authService.verifyOtp(req.body);
+        return res
+            .status(STATUS_CODES.OK)
+            .json(successResponse('OTP verified successfully', result));
+    } catch (error) {
+        next(error);
+    }
+};
+
+const resendOtp = async (req, res, next) => {
+    try {
+        const result = await authService.resendOtp(req.body);
+        return res
+            .status(STATUS_CODES.OK)
+            .json(successResponse('OTP sent successfully', result));
+    } catch (error) {
+        next(error);
+    }
+};
 
 module.exports = {
     signup,
+    verifyOtp,
+    resendOtp,
 };

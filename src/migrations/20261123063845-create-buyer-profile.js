@@ -1,6 +1,6 @@
 'use strict';
 /** @type {import('sequelize-cli').Migration} */
-import { COUNTRY_CODES } from '../constants'; 
+const { COUNTRY_CODES } = require('../constants');
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('buyer_profiles', {

@@ -2,7 +2,7 @@
 const {
   Model
 } = require('sequelize');
-import { DOCUMENT_CATEGORIES, GOV_ID_TYPES, STATUS} from '../constants';
+const { DOCUMENT_CATEGORIES, GOV_ID_TYPES, STATUS } = require('../constants');
 module.exports = (sequelize, DataTypes) => {
   class DeveloperDocument extends Model {
     /**
@@ -37,7 +37,8 @@ module.exports = (sequelize, DataTypes) => {
     },
     verification_status: {
       type: DataTypes.ENUM(...Object.values(STATUS)),
-      allowNull: false
+      allowNull: false,
+      defaultValue: STATUS.PENDING
     },
     rejection_reason: {
       type: DataTypes.STRING,
@@ -47,7 +48,6 @@ module.exports = (sequelize, DataTypes) => {
     sequelize,
     modelName: 'DeveloperDocument',
     tableName: 'developer_documents',
-    underscored: true
   });
   return DeveloperDocument;
 };

@@ -1,24 +1,5 @@
-
 const { STATUS_CODES } = require('../constants');
-const { errorResponse } = require('../utils');
-
-const validateRequest = (req, res, next) => {
-    const {email, phone_number, password} = req.body;
-
-    if (!email && !phone_number) {
-        return res
-            .status(STATUS_CODES.BAD_REQUEST)
-            .json(errorResponse('Validation error', ['Email/Phone number not found in the incoming request in the correct form']));
-    }
-
-    if (!password) {
-        return res
-            .status(STATUS_CODES.BAD_REQUEST)
-            .json(errorResponse('Validation error', ['Password not found in the incoming request in the correct form']));
-    }
-
-    next();
-}
+const { errorResponse, verifyToken } = require('../utils');
 
 const checkAuth = (req, res, next) => {
     try {
@@ -55,20 +36,26 @@ const checkAuth = (req, res, next) => {
 
 const checkRole = (...allowedRoles) => {
     return (req, res, next) => {
-        if (!req.user || !req.user.role) {
+        const userRoles = Array.isArray(req.user?.roles)
+            ? req.user.roles
+            : req.user?.role
+                ? [req.user.role]
+                : [];
+
+        if (!req.user || userRoles.length === 0) {
             return res
                 .status(STATUS_CODES.FORBIDDEN)
                 .json(errorResponse('Access forbidden', ['User role is not defined or user is unauthenticated']));
         }
 
-        const normalizedAllowed = allowedRoles.map(r => r.toLowerCase());
-        const userRole = req.user.role.toLowerCase();
+        const normalizedAllowed = allowedRoles.map((r) => r.toLowerCase());
+        const hasAllowedRole = userRoles.some((r) => normalizedAllowed.includes(String(r).toLowerCase()));
 
-        if (!normalizedAllowed.includes(userRole)) {
+        if (!hasAllowedRole) {
             return res
                 .status(STATUS_CODES.FORBIDDEN)
                 .json(errorResponse('Access forbidden', [
-                    `Role '${req.user.role}' is not authorized to access this resource. Allowed roles: ${allowedRoles.join(', ')}`
+                    `Role '${userRoles.join(', ')}' is not authorized to access this resource. Allowed roles: ${allowedRoles.join(', ')}`
                 ]));
         }
 
@@ -77,7 +64,6 @@ const checkRole = (...allowedRoles) => {
 };
 
 module.exports = {
-    validateRequest,
     checkAuth,
     checkRole
-}
+};

@@ -10,8 +10,9 @@ class CrudRepository {
         return await this.model.create(data, options);
     }
 
-    async destroy(id) {
+    async destroy(id, options = {}) {
         const response = await this.model.destroy({
+            ...options,
             where: { id }
         });
         if (!response) {
@@ -45,14 +46,15 @@ class CrudRepository {
     }
 
     async update(id, data, options = {}) {
-        const [affectedRows] = await this.model.update(data, {
-            where: { id },
-            ...options
-        });
-        if (affectedRows === 0) {
-            throw new AppError('Resource not found or no changes made', STATUS_CODES.NOT_FOUND);
+        const existing = await this.model.findByPk(id, options);
+        if (!existing) {
+            throw new AppError('Resource not found', STATUS_CODES.NOT_FOUND);
         }
-        return await this.get(id);
+        await this.model.update(data, {
+            ...options,
+            where: { id }
+        });
+        return await this.get(id, options);
     }
 }
 

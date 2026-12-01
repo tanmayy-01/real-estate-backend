@@ -31,6 +31,11 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: true
       },
+      is_verified: {
+        type: Sequelize.BOOLEAN,
+        defaultValue: false,
+        allowNull: false
+      },
       is_privacy_accepted: {
         type: Sequelize.BOOLEAN,
         defaultValue: false,

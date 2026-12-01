@@ -1,6 +1,6 @@
 'use strict';
 /** @type {import('sequelize-cli').Migration} */
-import { COMPANY_TYPES } from '../constants';
+const { COMPANY_TYPES } = require('../constants');
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('developer_profiles', {

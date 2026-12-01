@@ -2,7 +2,7 @@
 const {
   Model
 } = require('sequelize');
-import { USER_ROLES } from '../constants';
+const { USER_ROLES } = require('../constants');
 module.exports = (sequelize, DataTypes) => {
   class Role extends Model {
     /**

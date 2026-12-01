@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 
@@ -21,9 +22,16 @@ const verifyToken = (token) => {
     return jwt.verify(token, JWT_SECRET);
 };
 
+const generateOtp = (digits = 6) => {
+    const min = 10 ** (digits - 1);
+    const max = 10 ** digits;
+    return String(crypto.randomInt(min, max));
+};
+
 module.exports = {
     hashPassword,
     comparePassword,
     generateToken,
-    verifyToken
+    verifyToken,
+    generateOtp
 };

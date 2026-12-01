@@ -1,6 +1,6 @@
 "use strict";
 const { Model } = require("sequelize");
-import {
+const {
   PROPERTY_TYPES,
   PROPERTY_LISTING_PURPOSES,
   PROPERTY_LISTING_CATEGORIES,
@@ -10,7 +10,7 @@ import {
   COUNTRY,
   AMENITIES,
   STATUS,
-} from "../constants";
+} = require("../constants");
 module.exports = (sequelize, DataTypes) => {
   class Property extends Model {
     /**
@@ -25,12 +25,14 @@ module.exports = (sequelize, DataTypes) => {
         as: "developer",
       });
 
-      Property.belongsToMany(models.BuyerProfile, {
-        through: models.FavoriteProperty,
-        foreignKey: 'property_id',
-        otherKey: 'buyer_id',
-        as: 'favoritedBy'
-      });
+      if (models.FavoriteProperty) {
+        Property.belongsToMany(models.BuyerProfile, {
+          through: models.FavoriteProperty,
+          foreignKey: 'property_id',
+          otherKey: 'buyer_id',
+          as: 'favoritedBy'
+        });
+      }
 
       Property.hasMany(models.PropertyConfiguration, {
         foreignKey: "property_id",
