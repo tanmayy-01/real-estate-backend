@@ -18,6 +18,16 @@ const phoneSchema = z
     .trim()
     .regex(/^\+?[0-9\s-]{7,20}$/, 'Invalid phone number format');
 
+const passwordSchema = z
+    .string()
+    .min(8, 'Password must be at least 8 characters')
+    .max(128, 'Password must be at most 128 characters');
+
+const otpSchema = z
+    .string()
+    .trim()
+    .regex(/^\d{6}$/, 'OTP must be a 6-digit numeric code');
+
 const emptyToUndefined = (val) =>
     typeof val === 'string' && val.trim() === '' ? undefined : val;
 
@@ -30,10 +40,7 @@ const signupSchema = z
             .max(100, 'Full name must be at most 100 characters'),
         email: emailSchema,
         phone_number: phoneSchema,
-        password: z
-            .string()
-            .min(8, 'Password must be at least 8 characters')
-            .max(128, 'Password must be at most 128 characters'),
+        password: passwordSchema,
         confirm_password: z
             .string()
             .min(1, 'Confirm password is required'),
@@ -52,10 +59,7 @@ const signupSchema = z
 
 const verifyOtpSchema = z.object({
     email: emailSchema,
-    otp: z
-        .string()
-        .trim()
-        .regex(/^\d{6}$/, 'OTP must be a 6-digit numeric code'),
+    otp: otpSchema,
     purpose: z
         .enum(Object.values(OTP_PURPOSES))
         .optional()
@@ -81,9 +85,24 @@ const loginSchema = z
         message: 'Either email or phone_number is required',
     });
 
+const resetPasswordSchema = z
+    .object({
+        email: emailSchema,
+        otp: otpSchema,
+        new_password: passwordSchema,
+        confirm_password: z
+            .string()
+            .min(1, 'Confirm password is required'),
+    })
+    .refine((data) => data.new_password === data.confirm_password, {
+        path: ['confirm_password'],
+        message: 'New password and confirm password do not match',
+    });
+
 module.exports = {
     signupSchema,
     verifyOtpSchema,
     resendOtpSchema,
     loginSchema,
+    resetPasswordSchema,
 };

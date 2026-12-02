@@ -25,7 +25,8 @@ All responses use: `{ success, message, data, error }`.
 | `POST` | `/api/v1/auth/signup` | Public | Step 1: Register user & send email OTP |
 | `POST` | `/api/v1/auth/login` | Public | Authenticate with email/phone & password |
 | `POST` | `/api/v1/auth/verify-otp` | Public | Step 2: Verify OTP & return JWT |
-| `POST` | `/api/v1/auth/resend-otp` | Public | Resend verification OTP |
+| `POST` | `/api/v1/auth/resend-otp` | Public | Resend verification / reset OTP |
+| `POST` | `/api/v1/auth/reset-password` | Public | Reset password using `password_reset` OTP |
 | `POST` | `/api/v1/developers/profile` | Bearer (`developer`) | Step 3: Save developer professional info |
 | `POST` | `/api/v1/developers/documents` | Bearer (`developer`) | Step 4: Save/upload verification document |
 | `GET` | `/api/v1/developers/onboarding-status` | Bearer (`developer`) | Get developer onboarding progress |
@@ -65,6 +66,16 @@ All responses use: `{ success, message, data, error }`.
 }
 ```
 > Returns `{ user, token, next_step }`.
+
+**4. `POST /api/v1/auth/reset-password`**
+```json
+{
+  "email": "developer@example.com",
+  "otp": "123456",
+  "new_password": "NewPassword123",
+  "confirm_password": "NewPassword123"
+}
+```
 
 **3. `POST /api/v1/developers/profile`**
 ```json

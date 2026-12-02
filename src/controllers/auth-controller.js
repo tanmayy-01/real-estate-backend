@@ -74,10 +74,22 @@ const logout = (req, res) => {
         .json(successResponse('Logged out successfully'));
 };
 
+const resetPassword = async (req, res, next) => {
+    try {
+        const result = await authService.resetPassword(req.body);
+        return res
+            .status(STATUS_CODES.OK)
+            .json(successResponse('Password reset successful', result));
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     signup,
     verifyOtp,
     resendOtp,
     login,
     logout,
+    resetPassword,
 };

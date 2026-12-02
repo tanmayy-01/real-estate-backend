@@ -184,15 +184,7 @@ class AuthService {
         };
     }
 
-    /**
-     * Step 2: Verify OTP, mark email verified, and issue JWT for subsequent onboarding steps.
-     */
-    async verifyOtp({ email, otp, purpose = OTP_PURPOSES.EMAIL_VERIFICATION }) {
-        const user = await this.userRepository.findByEmailWithRoles(email);
-        if (!user) {
-            throw new AppError('User not found', STATUS_CODES.NOT_FOUND);
-        }
-
+    async _verifyOtpRecord(email, otp, purpose) {
         const otpRecord = await this.otpRepository.findLatestValidOtp(email, purpose);
         if (!otpRecord) {
             throw new AppError('OTP is invalid or has expired', STATUS_CODES.BAD_REQUEST);
@@ -202,6 +194,20 @@ class AuthService {
         if (!isMatch) {
             throw new AppError('Invalid OTP', STATUS_CODES.BAD_REQUEST);
         }
+
+        return otpRecord;
+    }
+
+    /**
+     * Step 2: Verify OTP, mark email verified, and issue JWT for subsequent onboarding steps.
+     */
+    async verifyOtp({ email, otp, purpose = OTP_PURPOSES.EMAIL_VERIFICATION }) {
+        const user = await this.userRepository.findByEmailWithRoles(email);
+        if (!user) {
+            throw new AppError('User not found', STATUS_CODES.NOT_FOUND);
+        }
+
+        const otpRecord = await this._verifyOtpRecord(email, otp, purpose);
 
         const updatedUser = await sequelize.transaction(async (transaction) => {
             await this.otpRepository.update(
@@ -287,6 +293,46 @@ class AuthService {
             purpose,
             otp_sent: otpSent,
             expires_in_minutes: OTP_EXPIRY_MINUTES,
+        };
+    }
+
+    /**
+     * Reset user password after verifying the password_reset OTP.
+     */
+    async resetPassword({ email, otp, new_password }) {
+        const user = await this.userRepository.findByEmail(email);
+        if (!user) {
+            throw new AppError('User not found', STATUS_CODES.NOT_FOUND);
+        }
+
+        const otpRecord = await this._verifyOtpRecord(
+            email,
+            otp,
+            OTP_PURPOSES.PASSWORD_RESET
+        );
+
+        const passwordHash = await hashPassword(new_password);
+
+        await sequelize.transaction(async (transaction) => {
+            await this.otpRepository.update(
+                otpRecord.id,
+                { is_used: true },
+                { transaction }
+            );
+
+            await this.userRepository.update(
+                user.id,
+                {
+                    password_hash: passwordHash,
+                    must_change_password: false,
+                    is_verified: true,
+                },
+                { transaction }
+            );
+        });
+
+        return {
+            email: user.email,
         };
     }
 }
