@@ -40,6 +40,14 @@ class UserRepository extends CrudRepository {
         });
     }
 
+    async findOneWithRoles(where, options = {}) {
+        return await this.findOne({
+            where,
+            include: USER_WITH_ROLES_INCLUDE,
+            ...options
+        });
+    }
+
     async findByIdWithRoles(id, options = {}) {
         return await this.findById(id, {
             include: USER_WITH_ROLES_INCLUDE,
@@ -48,11 +56,18 @@ class UserRepository extends CrudRepository {
     }
 
     async findByEmailWithRoles(email, options = {}) {
-        return await this.findOne({
-            where: { email },
-            include: USER_WITH_ROLES_INCLUDE,
-            ...options
-        });
+        return await this.findOneWithRoles({ email }, options);
+    }
+
+    async findByIdentifierWithRoles({ email, phone_number }, options = {}) {
+        if (email && phone_number) {
+            return await this.findOneWithRoles(
+                { [Op.or]: [{ email }, { phone_number }] },
+                options
+            );
+        }
+        const where = email ? { email } : { phone_number };
+        return await this.findOneWithRoles(where, options);
     }
 }
 

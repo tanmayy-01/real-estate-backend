@@ -96,6 +96,23 @@ class AuthService {
         return 'completed';
     }
 
+    async _buildAuthResponse(user) {
+        const roles = (user.roles || []).map((r) => r.name);
+        const token = generateToken({
+            id: user.id,
+            email: user.email,
+            role: roles[0] || null,
+            roles,
+        });
+        const nextStep = await this._resolveNextStep(user, roles);
+
+        return {
+            user: this._sanitizeUser(user, roles),
+            token,
+            next_step: nextStep,
+        };
+    }
+
     /**
      * Step 1: Register basic user details, assign role, and send verification OTP.
      */
@@ -204,21 +221,41 @@ class AuthService {
             return user;
         });
 
-        const roles = (updatedUser.roles || []).map((r) => r.name);
-        const token = generateToken({
-            id: updatedUser.id,
-            email: updatedUser.email,
-            role: roles[0] || null,
-            roles,
+        return await this._buildAuthResponse(updatedUser);
+    }
+
+    /**
+     * Authenticate an existing verified user via email or phone_number and password.
+     */
+    async login({ email, phone_number, password }) {
+        const user = await this.userRepository.findByIdentifierWithRoles({
+            email,
+            phone_number,
         });
 
-        const nextStep = await this._resolveNextStep(updatedUser, roles);
+        if (!user) {
+            throw new AppError(
+                'Invalid email/phone number or password',
+                STATUS_CODES.UNAUTHORIZED
+            );
+        }
 
-        return {
-            user: this._sanitizeUser(updatedUser, roles),
-            token,
-            next_step: nextStep,
-        };
+        const isPasswordValid = await comparePassword(password, user.password_hash);
+        if (!isPasswordValid) {
+            throw new AppError(
+                'Invalid email/phone number or password',
+                STATUS_CODES.UNAUTHORIZED
+            );
+        }
+
+        if (!user.is_verified) {
+            throw new AppError(
+                'Email is not verified. Please verify your email via OTP before logging in',
+                STATUS_CODES.FORBIDDEN
+            );
+        }
+
+        return await this._buildAuthResponse(user);
     }
 
     /**

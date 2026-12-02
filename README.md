@@ -23,6 +23,7 @@ All responses use: `{ success, message, data, error }`.
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/info` | Public | Health check |
 | `POST` | `/api/v1/auth/signup` | Public | Step 1: Register user & send email OTP |
+| `POST` | `/api/v1/auth/login` | Public | Authenticate with email/phone & password |
 | `POST` | `/api/v1/auth/verify-otp` | Public | Step 2: Verify OTP & return JWT |
 | `POST` | `/api/v1/auth/resend-otp` | Public | Resend verification OTP |
 | `POST` | `/api/v1/developers/profile` | Bearer (`developer`) | Step 3: Save developer professional info |
@@ -47,7 +48,16 @@ All responses use: `{ success, message, data, error }`.
 ```
 > `role`: `"buyer"` | `"agent"` | `"developer"`
 
-**2. `POST /api/v1/auth/verify-otp`** *(and `/resend-otp` without `otp`)*
+**2. `POST /api/v1/auth/login`**
+```json
+{
+  "email": "developer@example.com",
+  "password": "Password123"
+}
+```
+> Provide either `email` or `phone_number` along with `password`. Returns `{ user, token, next_step }`.
+
+**3. `POST /api/v1/auth/verify-otp`** *(and `/resend-otp` without `otp`)*
 ```json
 {
   "email": "developer@example.com",

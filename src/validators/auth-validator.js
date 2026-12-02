@@ -13,6 +13,14 @@ const emailSchema = z
     .toLowerCase()
     .email('Invalid email address');
 
+const phoneSchema = z
+    .string()
+    .trim()
+    .regex(/^\+?[0-9\s-]{7,20}$/, 'Invalid phone number format');
+
+const emptyToUndefined = (val) =>
+    typeof val === 'string' && val.trim() === '' ? undefined : val;
+
 const signupSchema = z
     .object({
         full_name: z
@@ -21,10 +29,7 @@ const signupSchema = z
             .min(2, 'Full name must be at least 2 characters')
             .max(100, 'Full name must be at most 100 characters'),
         email: emailSchema,
-        phone_number: z
-            .string()
-            .trim()
-            .regex(/^\+?[0-9\s-]{7,20}$/, 'Invalid phone number format'),
+        phone_number: phoneSchema,
         password: z
             .string()
             .min(8, 'Password must be at least 8 characters')
@@ -65,8 +70,20 @@ const resendOtpSchema = z.object({
         .default(OTP_PURPOSES.EMAIL_VERIFICATION),
 });
 
+const loginSchema = z
+    .object({
+        email: z.preprocess(emptyToUndefined, emailSchema.optional()),
+        phone_number: z.preprocess(emptyToUndefined, phoneSchema.optional()),
+        password: z.string().min(1, 'Password is required'),
+    })
+    .refine((data) => Boolean(data.email || data.phone_number), {
+        path: ['email'],
+        message: 'Either email or phone_number is required',
+    });
+
 module.exports = {
     signupSchema,
     verifyOtpSchema,
     resendOtpSchema,
+    loginSchema,
 };

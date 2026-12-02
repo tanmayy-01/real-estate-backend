@@ -42,8 +42,20 @@ const resendOtp = async (req, res, next) => {
     }
 };
 
+const login = async (req, res, next) => {
+    try {
+        const result = await authService.login(req.body);
+        return res
+            .status(STATUS_CODES.OK)
+            .json(successResponse('Login successful', result));
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     signup,
     verifyOtp,
     resendOtp,
+    login,
 };
