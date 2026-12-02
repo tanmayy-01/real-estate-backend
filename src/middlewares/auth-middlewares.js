@@ -1,22 +1,40 @@
 const { STATUS_CODES } = require('../constants');
 const { errorResponse, verifyToken } = require('../utils');
 
+const parseCookies = (cookieHeader = '') => {
+    const cookies = {};
+    for (const pair of cookieHeader.split(';')) {
+        const idx = pair.indexOf('=');
+        if (idx === -1) continue;
+        const key = pair.slice(0, idx).trim();
+        const value = pair.slice(idx + 1).trim();
+        if (key) {
+            cookies[key] = decodeURIComponent(value);
+        }
+    }
+    return cookies;
+};
+
+const extractToken = (req) => {
+    const authHeader = req.headers['authorization'] || req.headers['x-access-token'];
+    if (authHeader) {
+        return authHeader.startsWith('Bearer ')
+            ? authHeader.split(' ')[1]
+            : authHeader;
+    }
+
+    const cookies = parseCookies(req.headers.cookie);
+    return cookies.auth_token || null;
+};
+
 const checkAuth = (req, res, next) => {
     try {
-        const authHeader = req.headers['authorization'] || req.headers['x-access-token'];
-
-        if (!authHeader) {
-            return res
-                .status(STATUS_CODES.UNAUTHORIZED)
-                .json(errorResponse('Authentication failed', ['Missing authentication token in request header']));
-        }
-
-        const token = authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : authHeader;
+        const token = extractToken(req);
 
         if (!token) {
             return res
                 .status(STATUS_CODES.UNAUTHORIZED)
-                .json(errorResponse('Authentication failed', ['Invalid token format, expected Bearer <token>']));
+                .json(errorResponse('Authentication failed', ['Missing authentication token in request header']));
         }
 
         const decoded = verifyToken(token);
@@ -31,6 +49,21 @@ const checkAuth = (req, res, next) => {
         return res
             .status(STATUS_CODES.UNAUTHORIZED)
             .json(errorResponse('Authentication failed', ['Invalid authentication token']));
+    }
+};
+
+const requireViewAuth = (req, res, next) => {
+    try {
+        const token = extractToken(req);
+        if (!token) {
+            return res.redirect('/login');
+        }
+
+        req.user = verifyToken(token);
+        next();
+    } catch (error) {
+        res.clearCookie('auth_token');
+        return res.redirect('/login');
     }
 };
 
@@ -65,5 +98,6 @@ const checkRole = (...allowedRoles) => {
 
 module.exports = {
     checkAuth,
+    requireViewAuth,
     checkRole
 };

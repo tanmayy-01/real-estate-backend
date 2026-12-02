@@ -4,6 +4,18 @@ const { successResponse } = require('../utils');
 
 const authService = new AuthService();
 
+const AUTH_COOKIE_OPTIONS = {
+    httpOnly: true,
+    sameSite: 'lax',
+    maxAge: 24 * 60 * 60 * 1000,
+};
+
+const setAuthCookie = (res, token) => {
+    if (token) {
+        res.cookie('auth_token', token, AUTH_COOKIE_OPTIONS);
+    }
+};
+
 const signup = async (req, res, next) => {
     try {
         const result = await authService.signup(req.body);
@@ -23,6 +35,7 @@ const signup = async (req, res, next) => {
 const verifyOtp = async (req, res, next) => {
     try {
         const result = await authService.verifyOtp(req.body);
+        setAuthCookie(res, result.token);
         return res
             .status(STATUS_CODES.OK)
             .json(successResponse('OTP verified successfully', result));
@@ -45,6 +58,7 @@ const resendOtp = async (req, res, next) => {
 const login = async (req, res, next) => {
     try {
         const result = await authService.login(req.body);
+        setAuthCookie(res, result.token);
         return res
             .status(STATUS_CODES.OK)
             .json(successResponse('Login successful', result));
@@ -53,9 +67,17 @@ const login = async (req, res, next) => {
     }
 };
 
+const logout = (req, res) => {
+    res.clearCookie('auth_token');
+    return res
+        .status(STATUS_CODES.OK)
+        .json(successResponse('Logged out successfully'));
+};
+
 module.exports = {
     signup,
     verifyOtp,
     resendOtp,
     login,
+    logout,
 };

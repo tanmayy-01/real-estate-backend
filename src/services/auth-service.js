@@ -100,6 +100,7 @@ class AuthService {
         const roles = (user.roles || []).map((r) => r.name);
         const token = generateToken({
             id: user.id,
+            full_name: user.full_name,
             email: user.email,
             role: roles[0] || null,
             roles,
