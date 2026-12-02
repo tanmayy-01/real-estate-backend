@@ -6,12 +6,8 @@ class DeveloperDocumentRepository extends CrudRepository {
         super(DeveloperDocument);
     }
 
-    async bulkCreate(documents, options = {}) {
-        return await this.model.bulkCreate(documents, options);
-    }
-
     async findByDeveloperId(developerId, options = {}) {
-        return await this.model.findAll({
+        return await this.getAll({
             where: { developer_id: developerId },
             ...options
         });

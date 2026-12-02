@@ -7,7 +7,7 @@ class DeveloperRepository extends CrudRepository {
     }
 
     async findByDeveloperId(developerId, options = {}) {
-        return await this.model.findOne({
+        return await this.findOne({
             where: { developer_id: developerId },
             ...options
         });

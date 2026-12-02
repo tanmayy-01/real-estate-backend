@@ -8,7 +8,7 @@ class OtpRepository extends CrudRepository {
     }
 
     async findLatestValidOtp(email, purpose, options = {}) {
-        return await this.model.findOne({
+        return await this.findOne({
             where: {
                 email,
                 purpose,
@@ -23,7 +23,7 @@ class OtpRepository extends CrudRepository {
     }
 
     async invalidateActiveOtps(email, purpose, options = {}) {
-        return await this.model.update(
+        return await this.updateWhere(
             { is_used: true },
             {
                 where: {

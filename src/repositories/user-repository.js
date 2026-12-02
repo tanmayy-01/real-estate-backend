@@ -2,20 +2,34 @@ const { Op } = require('sequelize');
 const CrudRepository = require('./crud-repository');
 const { User, Role, DeveloperProfile } = require('../models');
 
+const USER_WITH_ROLES_INCLUDE = [
+    {
+        model: Role,
+        as: 'roles',
+        attributes: ['id', 'name'],
+        through: { attributes: [] }
+    },
+    {
+        model: DeveloperProfile,
+        as: 'developerProfile',
+        required: false
+    }
+];
+
 class UserRepository extends CrudRepository {
     constructor() {
         super(User);
     }
 
     async findByEmail(email, options = {}) {
-        return await this.model.findOne({
+        return await this.findOne({
             where: { email },
             ...options
         });
     }
 
     async findByEmailOrPhone(email, phoneNumber, options = {}) {
-        return await this.model.findOne({
+        return await this.findOne({
             where: {
                 [Op.or]: [
                     { email },
@@ -27,40 +41,16 @@ class UserRepository extends CrudRepository {
     }
 
     async findByIdWithRoles(id, options = {}) {
-        return await this.model.findByPk(id, {
-            include: [
-                {
-                    model: Role,
-                    as: 'roles',
-                    attributes: ['id', 'name'],
-                    through: { attributes: [] }
-                },
-                {
-                    model: DeveloperProfile,
-                    as: 'developerProfile',
-                    required: false
-                }
-            ],
+        return await this.findById(id, {
+            include: USER_WITH_ROLES_INCLUDE,
             ...options
         });
     }
 
     async findByEmailWithRoles(email, options = {}) {
-        return await this.model.findOne({
+        return await this.findOne({
             where: { email },
-            include: [
-                {
-                    model: Role,
-                    as: 'roles',
-                    attributes: ['id', 'name'],
-                    through: { attributes: [] }
-                },
-                {
-                    model: DeveloperProfile,
-                    as: 'developerProfile',
-                    required: false
-                }
-            ],
+            include: USER_WITH_ROLES_INCLUDE,
             ...options
         });
     }

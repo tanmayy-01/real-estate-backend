@@ -10,6 +10,10 @@ class CrudRepository {
         return await this.model.create(data, options);
     }
 
+    async bulkCreate(data, options = {}) {
+        return await this.model.bulkCreate(data, options);
+    }
+
     async destroy(id, options = {}) {
         const response = await this.model.destroy({
             ...options,
@@ -21,8 +25,12 @@ class CrudRepository {
         return response;
     }
 
+    async findById(id, options = {}) {
+        return await this.model.findByPk(id, options);
+    }
+
     async get(id, options = {}) {
-        const response = await this.model.findByPk(id, options);
+        const response = await this.findById(id, options);
         if (!response) {
             throw new AppError('Resource not found', STATUS_CODES.NOT_FOUND);
         }
@@ -45,12 +53,13 @@ class CrudRepository {
         return await this.model.count(options);
     }
 
+    async updateWhere(data, options = {}) {
+        return await this.model.update(data, options);
+    }
+
     async update(id, data, options = {}) {
-        const existing = await this.model.findByPk(id, options);
-        if (!existing) {
-            throw new AppError('Resource not found', STATUS_CODES.NOT_FOUND);
-        }
-        await this.model.update(data, {
+        await this.get(id, options);
+        await this.updateWhere(data, {
             ...options,
             where: { id }
         });

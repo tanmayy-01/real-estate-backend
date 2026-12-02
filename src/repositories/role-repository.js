@@ -7,7 +7,7 @@ class RoleRepository extends CrudRepository {
     }
 
     async findByName(name, options = {}) {
-        return await this.model.findOne({
+        return await this.findOne({
             where: { name },
             ...options
         });
