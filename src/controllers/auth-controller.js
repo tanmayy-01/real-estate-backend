@@ -1,21 +1,32 @@
 const { STATUS_CODES } = require('../constants');
 const { AuthService } = require('../services');
-const { AuthMiddlewares } = require('../middlewares');
 const { successResponse } = require('../utils');
 
 const authService = new AuthService();
 
-const AUTH_COOKIE_OPTIONS = {
-    httpOnly: true,
-    sameSite: 'lax',
-    maxAge: 24 * 60 * 60 * 1000,
-};
+const saveUserSession = (req, user) =>
+    new Promise((resolve, reject) => {
+        if (!req.session) return resolve();
+        const sessionUser = {
+            id: user.id,
+            full_name: user.full_name,
+            email: user.email,
+            role: user.roles?.[0] || null,
+            roles: user.roles || [],
+        };
+        req.session.regenerate((regenErr) => {
+            if (regenErr) return reject(regenErr);
+            req.session.user = sessionUser;
+            req.session.save((saveErr) => (saveErr ? reject(saveErr) : resolve()));
+        });
+    });
 
-const setAuthCookie = (res, token) => {
-    if (token) {
-        res.cookie('auth_token', token, AUTH_COOKIE_OPTIONS);
-    }
-};
+const saveResetSession = (req, email) =>
+    new Promise((resolve, reject) => {
+        if (!req.session) return resolve();
+        req.session.resetEmail = email;
+        req.session.save((err) => (err ? reject(err) : resolve()));
+    });
 
 const signup = async (req, res, next) => {
     try {
@@ -36,14 +47,10 @@ const signup = async (req, res, next) => {
 const verifyOtp = async (req, res, next) => {
     try {
         const result = await authService.verifyOtp(req.body);
-        if (result.reset_token) {
-            res.cookie('reset_token', result.reset_token, {
-                httpOnly: true,
-                sameSite: 'lax',
-                maxAge: 10 * 60 * 1000,
-            });
-        } else {
-            setAuthCookie(res, result.token);
+        if (result.next_step === 'reset_password') {
+            await saveResetSession(req, result.email);
+        } else if (result.user) {
+            await saveUserSession(req, result.user);
         }
         return res
             .status(STATUS_CODES.OK)
@@ -67,7 +74,7 @@ const resendOtp = async (req, res, next) => {
 const login = async (req, res, next) => {
     try {
         const result = await authService.login(req.body);
-        setAuthCookie(res, result.token);
+        await saveUserSession(req, result.user);
         return res
             .status(STATUS_CODES.OK)
             .json(successResponse('Login successful', result));
@@ -76,22 +83,33 @@ const login = async (req, res, next) => {
     }
 };
 
-const logout = (req, res) => {
-    res.clearCookie('auth_token');
-    return res
-        .status(STATUS_CODES.OK)
-        .json(successResponse('Logged out successfully'));
+const logout = (req, res, next) => {
+    if (!req.session) {
+        res.clearCookie('connect.sid');
+        return res
+            .status(STATUS_CODES.OK)
+            .json(successResponse('Logged out successfully'));
+    }
+    req.session.destroy((err) => {
+        if (err) return next(err);
+        res.clearCookie('connect.sid');
+        return res
+            .status(STATUS_CODES.OK)
+            .json(successResponse('Logged out successfully'));
+    });
 };
 
 const resetPassword = async (req, res, next) => {
     try {
-        const cookies = AuthMiddlewares.parseCookies(req.headers.cookie);
-        const resetToken = cookies.reset_token || req.body.reset_token;
+        const sessionEmail = req.session?.resetEmail;
         const result = await authService.resetPassword({
             ...req.body,
-            reset_token: resetToken,
+            session_email: sessionEmail,
         });
-        res.clearCookie('reset_token');
+        if (req.session?.resetEmail) {
+            delete req.session.resetEmail;
+            await new Promise((resolve) => req.session.save(() => resolve()));
+        }
         return res
             .status(STATUS_CODES.OK)
             .json(successResponse('Password reset successful', result));

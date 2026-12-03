@@ -2,7 +2,7 @@ const path = require('path');
 const express = require('express');
 const apiroutes = require('./routes');
 const viewRoutes = require('./routes/view-routes');
-const { ServerConfig, Logger } = require('./config');
+const { ServerConfig, Logger, SessionConfig } = require('./config');
 const { errorHandler } = require('./middlewares');
 
 const app = express();
@@ -13,6 +13,7 @@ app.set('views', path.join(__dirname, '..', 'views'));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, '..', 'public')));
 app.use('/axios', express.static(path.join(__dirname, '..', 'node_modules', 'axios', 'dist')));
+app.use(SessionConfig.sessionMiddleware);
 
 app.use('/', viewRoutes);
 app.use('/api', apiroutes);

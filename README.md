@@ -1,6 +1,6 @@
 # Real Estate Backend
 
-REST API built with **Node.js**, **Express**, **Sequelize (MySQL)**, **Zod**, **JWT**, **Nodemailer**.
+REST API built with **Node.js**, **Express**, **Sequelize (MySQL)**, **Zod**, **Express Session**, **Nodemailer**.
 
 ## Quick Start
 
@@ -11,7 +11,7 @@ npx sequelize-cli db:seed:all --config src/config/config.json --seeders-path src
 npm run dev
 ```
 
-**Env vars (`.env`):** `PORT`, `JWT_SECRET`, `JWT_EXPIRY`, `OTP_EXPIRY_MINUTES`, optional `SMTP_*` (Ethereal fallback in dev).
+**Env vars (`.env`):** `PORT`, `SESSION_SECRET`, `SESSION_MAX_AGE_MS`, `OTP_EXPIRY_MINUTES`, optional `SMTP_*` (Ethereal fallback in dev).
 
 ---
 
@@ -23,13 +23,14 @@ All responses use: `{ success, message, data, error }`.
 | :--- | :--- | :--- | :--- |
 | `GET` | `/api/v1/info` | Public | Health check |
 | `POST` | `/api/v1/auth/signup` | Public | Step 1: Register user & send email OTP |
-| `POST` | `/api/v1/auth/login` | Public | Authenticate with email/phone & password |
-| `POST` | `/api/v1/auth/verify-otp` | Public | Step 2: Verify OTP & return JWT |
+| `POST` | `/api/v1/auth/login` | Public | Authenticate & create server session |
+| `POST` | `/api/v1/auth/logout` | Public | Destroy active session |
+| `POST` | `/api/v1/auth/verify-otp` | Public | Step 2: Verify OTP & start session |
 | `POST` | `/api/v1/auth/resend-otp` | Public | Resend verification / reset OTP |
-| `POST` | `/api/v1/auth/reset-password` | Public | Reset password using `password_reset` OTP |
-| `POST` | `/api/v1/developers/profile` | Bearer (`developer`) | Step 3: Save developer professional info |
-| `POST` | `/api/v1/developers/documents` | Bearer (`developer`) | Step 4: Save/upload verification document |
-| `GET` | `/api/v1/developers/onboarding-status` | Bearer (`developer`) | Get developer onboarding progress |
+| `POST` | `/api/v1/auth/reset-password` | Public / Reset Session | Reset password after OTP verification |
+| `POST` | `/api/v1/developers/profile` | Session (`developer`) | Step 3: Save developer professional info |
+| `POST` | `/api/v1/developers/documents` | Session (`developer`) | Step 4: Save/upload verification document |
+| `GET` | `/api/v1/developers/onboarding-status` | Session (`developer`) | Get developer onboarding progress |
 
 ---
 
@@ -56,7 +57,7 @@ All responses use: `{ success, message, data, error }`.
   "password": "Password123"
 }
 ```
-> Provide either `email` or `phone_number` along with `password`. Returns `{ user, token, next_step }`.
+> Provide either `email` or `phone_number` along with `password`. Returns `{ user, next_step }` and sets session cookie `connect.sid`.
 
 **3. `POST /api/v1/auth/verify-otp`** *(and `/resend-otp` without `otp`)*
 ```json
@@ -65,7 +66,7 @@ All responses use: `{ success, message, data, error }`.
   "otp": "123456"
 }
 ```
-> Returns `{ user, token, next_step }`.
+> Returns `{ user, next_step }` (or `{ email, purpose, next_step: "reset_password" }` for `password_reset`).
 
 **4. `POST /api/v1/auth/reset-password`**
 ```json

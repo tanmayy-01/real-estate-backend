@@ -12,8 +12,6 @@ const {
     AppError,
     hashPassword,
     comparePassword,
-    generateToken,
-    verifyToken,
     generateOtp,
     sendOtpEmail,
 } = require('../utils');
@@ -99,18 +97,10 @@ class AuthService {
 
     async _buildAuthResponse(user) {
         const roles = (user.roles || []).map((r) => r.name);
-        const token = generateToken({
-            id: user.id,
-            full_name: user.full_name,
-            email: user.email,
-            role: roles[0] || null,
-            roles,
-        });
         const nextStep = await this._resolveNextStep(user, roles);
 
         return {
             user: this._sanitizeUser(user, roles),
-            token,
             next_step: nextStep,
         };
     }
@@ -233,14 +223,6 @@ class AuthService {
             return {
                 email: updatedUser.email,
                 purpose,
-                reset_token: generateToken(
-                    {
-                        id: updatedUser.id,
-                        email: updatedUser.email,
-                        purpose: OTP_PURPOSES.PASSWORD_RESET,
-                    },
-                    '10m'
-                ),
                 next_step: 'reset_password',
             };
         }
@@ -314,28 +296,12 @@ class AuthService {
     }
 
     /**
-     * Reset user password after OTP verification (via reset_token cookie or email + otp).
+     * Reset user password after OTP verification (via session resetEmail or email + otp).
      */
-    async resetPassword({ email, otp, new_password, reset_token }) {
-        let targetEmail = email;
-        let otpRecord = null;
+    async resetPassword({ email, otp, new_password, session_email }) {
+        const targetEmail = session_email || email;
 
-        if (reset_token) {
-            let decoded;
-            try {
-                decoded = verifyToken(reset_token);
-            } catch (error) {
-                throw new AppError(
-                    'Reset session expired or invalid. Please verify OTP again',
-                    STATUS_CODES.UNAUTHORIZED
-                );
-            }
-
-            if (decoded.purpose !== OTP_PURPOSES.PASSWORD_RESET || !decoded.email) {
-                throw new AppError('Invalid password reset token', STATUS_CODES.UNAUTHORIZED);
-            }
-            targetEmail = decoded.email;
-        } else if (!email || !otp) {
+        if (!targetEmail || (!session_email && !otp)) {
             throw new AppError(
                 'OTP verification is required before resetting password',
                 STATUS_CODES.UNAUTHORIZED
@@ -347,7 +313,8 @@ class AuthService {
             throw new AppError('User not found', STATUS_CODES.NOT_FOUND);
         }
 
-        if (!reset_token) {
+        let otpRecord = null;
+        if (!session_email) {
             otpRecord = await this._verifyOtpRecord(
                 targetEmail,
                 otp,
