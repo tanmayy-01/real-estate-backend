@@ -1,5 +1,14 @@
 const { USER_ROLES } = require('../constants');
 
+const isDeveloper = (user) => {
+    const roles = Array.isArray(user?.roles)
+        ? user.roles
+        : user?.role
+            ? [user.role]
+            : [];
+    return roles.includes(USER_ROLES.DEVELOPER);
+};
+
 const renderHome = (req, res) => {
     const user = {
         name: req.user?.full_name || req.user?.email || 'User',
@@ -41,15 +50,17 @@ const renderResetPassword = (req, res) => {
 };
 
 const renderProfessionalInfo = (req, res) => {
-    const roles = Array.isArray(req.user?.roles)
-        ? req.user.roles
-        : req.user?.role
-            ? [req.user.role]
-            : [];
-    if (!roles.includes(USER_ROLES.DEVELOPER)) {
+    if (!isDeveloper(req.user)) {
         return res.redirect('/');
     }
     return res.render('professional-info', { error: null });
+};
+
+const renderDocumentUpload = (req, res) => {
+    if (!isDeveloper(req.user)) {
+        return res.redirect('/');
+    }
+    return res.render('document-upload', { error: null });
 };
 
 module.exports = {
@@ -60,4 +71,5 @@ module.exports = {
     renderVerifyOtp,
     renderResetPassword,
     renderProfessionalInfo,
+    renderDocumentUpload,
 };

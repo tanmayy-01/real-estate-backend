@@ -55,12 +55,26 @@
           </div>
 
           <div class="form-group">
-            <label for="type" class="form-label">Type of Developer:</label>
-            <select id="type" name="type" class="form-select" required>
-              <option value="" disabled selected hidden>Select</option>
-              <option value="individual">Individual</option>
-              <option value="company">Company</option>
-            </select>
+            <label for="type-trigger" class="form-label">Type of Developer:</label>
+            <div class="custom-select" data-target="type">
+              <input type="hidden" id="type" name="type" value="" />
+              <button
+                type="button"
+                id="type-trigger"
+                class="custom-select-trigger is-placeholder"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span class="custom-select-label">Select</span>
+                <svg class="custom-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <ul class="custom-select-menu" role="listbox">
+                <li class="custom-select-option" data-value="individual" role="option">Individual</li>
+                <li class="custom-select-option" data-value="company" role="option">Company</li>
+              </ul>
+            </div>
           </div>
 
           <div class="form-group">
@@ -70,14 +84,28 @@
           </div>
 
           <div class="form-group">
-            <label for="experience_level" class="form-label">Experience Level</label>
-            <select id="experience_level" name="experience_level" class="form-select" required>
-              <option value="" disabled selected hidden>Select</option>
-              <option value="0-2 years">0-2 years</option>
-              <option value="3-5 years">3-5 years</option>
-              <option value="6-10 years">6-10 years</option>
-              <option value="10+ years">10+ years</option>
-            </select>
+            <label for="experience-trigger" class="form-label">Experience Level</label>
+            <div class="custom-select" data-target="experience_level">
+              <input type="hidden" id="experience_level" name="experience_level" value="" />
+              <button
+                type="button"
+                id="experience-trigger"
+                class="custom-select-trigger is-placeholder"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span class="custom-select-label">Select</span>
+                <svg class="custom-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <ul class="custom-select-menu" role="listbox">
+                <li class="custom-select-option" data-value="0-2 years" role="option">0-2 years</li>
+                <li class="custom-select-option" data-value="3-5 years" role="option">3-5 years</li>
+                <li class="custom-select-option" data-value="6-10 years" role="option">6-10 years</li>
+                <li class="custom-select-option" data-value="10+ years" role="option">10+ years</li>
+              </ul>
+            </div>
           </div>
 
           <div class="form-group">
@@ -102,6 +130,46 @@
       alertBox.textContent = message;
       alertBox.className = 'alert is-visible ' + (type === 'success' ? 'alert-success' : 'alert-error');
     }
+
+    const dropdowns = document.querySelectorAll('.custom-select');
+    dropdowns.forEach((dropdown) => {
+      const hiddenInput = document.getElementById(dropdown.dataset.target);
+      const trigger = dropdown.querySelector('.custom-select-trigger');
+      const label = dropdown.querySelector('.custom-select-label');
+      const options = dropdown.querySelectorAll('.custom-select-option');
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const willOpen = !dropdown.classList.contains('is-open');
+        dropdowns.forEach((d) => {
+          d.classList.remove('is-open');
+          d.querySelector('.custom-select-trigger').setAttribute('aria-expanded', 'false');
+        });
+        if (willOpen) {
+          dropdown.classList.add('is-open');
+          trigger.setAttribute('aria-expanded', 'true');
+        }
+      });
+
+      options.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          hiddenInput.value = opt.dataset.value;
+          label.textContent = opt.textContent;
+          trigger.classList.remove('is-placeholder');
+          options.forEach((o) => o.classList.remove('is-selected'));
+          opt.classList.add('is-selected');
+          dropdown.classList.remove('is-open');
+          trigger.setAttribute('aria-expanded', 'false');
+        });
+      });
+    });
+
+    document.addEventListener('click', () => {
+      dropdowns.forEach((d) => {
+        d.classList.remove('is-open');
+        d.querySelector('.custom-select-trigger').setAttribute('aria-expanded', 'false');
+      });
+    });
 
     form.addEventListener('submit', async (e) => {
       e.preventDefault();

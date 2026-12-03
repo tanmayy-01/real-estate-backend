@@ -37,6 +37,15 @@ const developerProfileSchema = z
         }
     });
 
+const fileLocationSchema = z
+    .string()
+    .trim()
+    .min(1, 'file_url is required')
+    .refine(
+        (val) => val.startsWith('/uploads/') || /^https?:\/\//i.test(val),
+        'file_url must be a valid URL or /uploads/ path'
+    );
+
 const singleDocumentSchema = z
     .object({
         document_category: z.enum(Object.values(DOCUMENT_CATEGORIES), {
@@ -46,7 +55,7 @@ const singleDocumentSchema = z
             .enum(Object.values(GOV_ID_TYPES))
             .optional()
             .nullable(),
-        file_url: z.string().trim().url('file_url must be a valid URL'),
+        file_url: fileLocationSchema,
     })
     .superRefine((doc, ctx) => {
         if (doc.document_category === DOCUMENT_CATEGORIES.GOV_ID && !doc.gov_id_type) {
@@ -76,6 +85,7 @@ const developerDocumentsSchema = z.preprocess(
         documents: z
             .array(singleDocumentSchema)
             .min(1, 'At least one document is required'),
+        avatar_url: fileLocationSchema.optional().nullable(),
     })
 );
 

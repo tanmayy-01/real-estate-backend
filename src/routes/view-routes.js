@@ -11,5 +11,6 @@ router.get('/forgot-password', ViewController.renderForgotPassword);
 router.get('/verify-otp', ViewController.renderVerifyOtp);
 router.get('/reset-password', AuthMiddlewares.requireResetAuth, ViewController.renderResetPassword);
 router.get('/professional-info', AuthMiddlewares.requireViewAuth, ViewController.renderProfessionalInfo);
+router.get('/document-upload', AuthMiddlewares.requireViewAuth, ViewController.renderDocumentUpload);
 
 module.exports = router;

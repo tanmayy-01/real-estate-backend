@@ -27,7 +27,8 @@ const uploadDocuments = async (req, res, next) => {
     try {
         const result = await developerService.uploadDocuments(
             req.user.id,
-            req.body.documents
+            req.body.documents,
+            req.body.avatar_url
         );
         return res
             .status(STATUS_CODES.CREATED)

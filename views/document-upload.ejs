@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Upload Documents | Real Estate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="/css/login.css" />
+</head>
+<body>
+  <main class="auth-layout">
+    <!-- Left Branding & Hero Section -->
+    <section class="auth-hero">
+      <header class="auth-topbar">
+        <a href="/" class="brand-name">Real Estate</a>
+        <a href="/professional-info" class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          Go back
+        </a>
+      </header>
+
+      <h1 class="hero-copy">
+        Upload your ID and agency documents to get verified and access all features securely.
+      </h1>
+    </section>
+
+    <!-- Right Upload Documents Card -->
+    <section class="auth-card-wrapper">
+      <div class="auth-card auth-card--signup">
+        <div class="auth-header">
+          <h2 class="auth-title">Upload Documents</h2>
+          <p class="auth-subtitle">
+            Upload the required documents to verify your identity and agency. This helps you gain trust and access all features.
+          </p>
+        </div>
+
+        <div
+          id="auth-alert"
+          class="alert <%= error ? 'alert-error is-visible' : '' %>"
+          role="alert"
+        ><%= error || '' %></div>
+
+        <form id="document-upload-form" novalidate>
+          <!-- Government ID -->
+          <div class="form-group">
+            <label for="gov_id_type-trigger" class="form-label">Government ID</label>
+            <div class="custom-select" data-target="gov_id_type">
+              <input type="hidden" id="gov_id_type" name="gov_id_type" value="" />
+              <button
+                type="button"
+                id="gov_id_type-trigger"
+                class="custom-select-trigger is-placeholder"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span class="custom-select-label">Select Document Type</span>
+                <svg class="custom-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <ul class="custom-select-menu" role="listbox">
+                <li class="custom-select-option" data-value="passport" role="option">Passport</li>
+                <li class="custom-select-option" data-value="driving_license" role="option">Driving License</li>
+                <li class="custom-select-option" data-value="pan" role="option">PAN Card</li>
+              </ul>
+            </div>
+
+            <div class="dropzone" data-input="gov_id">
+              <p class="dropzone-title">Drag &amp; drop OR click to browse</p>
+              <p class="dropzone-meta">Supported formats: PDF, JPG, PNG<br />Max size: 10 MB</p>
+              <p class="dropzone-file" id="gov_id-name"></p>
+              <input type="file" id="gov_id" name="gov_id" accept=".pdf,.jpg,.jpeg,.png" hidden />
+            </div>
+          </div>
+
+          <!-- Company Registration Certificate -->
+          <div class="form-group">
+            <label class="form-label">Company Registration Certificate</label>
+            <div class="dropzone" data-input="reg_certificate">
+              <p class="dropzone-title">Drag &amp; drop OR click to browse</p>
+              <p class="dropzone-meta">Supported formats: PDF, JPG, PNG<br />Max size: 10 MB</p>
+              <p class="dropzone-file" id="reg_certificate-name"></p>
+              <input type="file" id="reg_certificate" name="reg_certificate" accept=".pdf,.jpg,.jpeg,.png" hidden />
+            </div>
+          </div>
+
+          <!-- Profile Photo -->
+          <div class="form-group">
+            <label class="form-label">Profile Photo</label>
+            <div class="dropzone" data-input="profile_photo">
+              <p class="dropzone-title">Drag &amp; drop OR click to browse</p>
+              <p class="dropzone-meta">Supported formats: JPG, PNG<br />Max size: 10 MB</p>
+              <p class="dropzone-file" id="profile_photo-name"></p>
+              <input type="file" id="profile_photo" name="profile_photo" accept=".jpg,.jpeg,.png" hidden />
+            </div>
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn-primary">Next</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/axios/axios.min.js"></script>
+  <script>
+    const form = document.getElementById('document-upload-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const alertBox = document.getElementById('auth-alert');
+    const selectedFiles = {};
+
+    function showAlert(message, type) {
+      alertBox.textContent = message;
+      alertBox.className = 'alert is-visible ' + (type === 'success' ? 'alert-success' : 'alert-error');
+    }
+
+    function setSelectedFile(fieldName, file) {
+      if (!file) return;
+      selectedFiles[fieldName] = file;
+      document.getElementById(`${fieldName}-name`).textContent = file.name;
+    }
+
+    const dropdown = document.querySelector('.custom-select');
+    if (dropdown) {
+      const hiddenInput = document.getElementById(dropdown.dataset.target);
+      const trigger = dropdown.querySelector('.custom-select-trigger');
+      const label = dropdown.querySelector('.custom-select-label');
+      const options = dropdown.querySelectorAll('.custom-select-option');
+
+      trigger.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const isOpen = dropdown.classList.toggle('is-open');
+        trigger.setAttribute('aria-expanded', String(isOpen));
+      });
+
+      options.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          hiddenInput.value = opt.dataset.value;
+          label.textContent = opt.textContent;
+          trigger.classList.remove('is-placeholder');
+          options.forEach((o) => o.classList.remove('is-selected'));
+          opt.classList.add('is-selected');
+          dropdown.classList.remove('is-open');
+          trigger.setAttribute('aria-expanded', 'false');
+        });
+      });
+
+      document.addEventListener('click', () => {
+        dropdown.classList.remove('is-open');
+        trigger.setAttribute('aria-expanded', 'false');
+      });
+    }
+
+    document.querySelectorAll('.dropzone').forEach((zone) => {
+      const input = document.getElementById(zone.dataset.input);
+
+      zone.addEventListener('click', () => input.click());
+
+      input.addEventListener('change', () => {
+        if (input.files[0]) setSelectedFile(input.id, input.files[0]);
+      });
+
+      zone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        zone.classList.add('is-dragover');
+      });
+
+      zone.addEventListener('dragleave', () => {
+        zone.classList.remove('is-dragover');
+      });
+
+      zone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        zone.classList.remove('is-dragover');
+        if (e.dataTransfer.files[0]) setSelectedFile(input.id, e.dataTransfer.files[0]);
+      });
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.className = 'alert';
+
+      const govIdType = document.getElementById('gov_id_type').value;
+      if (!govIdType || !selectedFiles.gov_id || !selectedFiles.reg_certificate) {
+        return showAlert('Please select Government ID type and upload the required documents.', 'error');
+      }
+
+      const formData = new FormData();
+      formData.append('gov_id_type', govIdType);
+      formData.append('gov_id', selectedFiles.gov_id);
+      formData.append('reg_certificate', selectedFiles.reg_certificate);
+      if (selectedFiles.profile_photo) {
+        formData.append('profile_photo', selectedFiles.profile_photo);
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Uploading...';
+
+      try {
+        await axios.post('/api/v1/developers/documents', formData);
+        showAlert('Documents uploaded! Redirecting...', 'success');
+        window.location.href = '/';
+      } catch (err) {
+        const data = err.response?.data;
+        const msg = data?.error?.[0] || data?.message || 'Unable to upload documents.';
+        showAlert(msg, 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Next';
+      }
+    });
+  </script>
+</body>
+</html>

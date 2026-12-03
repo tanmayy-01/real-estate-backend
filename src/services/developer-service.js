@@ -79,9 +79,9 @@ class DeveloperService {
     }
 
     /**
-     * Step 4: Upload verification documents for the developer profile.
+     * Step 4: Upload verification documents (and optional profile photo) for the developer.
      */
-    async uploadDocuments(userId, documents) {
+    async uploadDocuments(userId, documents, avatarUrl = null) {
         const createdDocuments = await sequelize.transaction(async (transaction) => {
             await this._ensureVerifiedDeveloper(userId, transaction);
 
@@ -104,13 +104,24 @@ class DeveloperService {
                 verification_status: STATUS.PENDING,
             }));
 
-            return await this.developerDocumentRepository.bulkCreate(records, {
+            const docs = await this.developerDocumentRepository.bulkCreate(records, {
                 transaction,
             });
+
+            if (avatarUrl) {
+                await this.userRepository.update(
+                    userId,
+                    { avatar_url: avatarUrl },
+                    { transaction }
+                );
+            }
+
+            return docs;
         });
 
         return {
             documents: createdDocuments,
+            avatar_url: avatarUrl || null,
             next_step: 'completed',
         };
     }

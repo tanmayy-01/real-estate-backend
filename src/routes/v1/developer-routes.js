@@ -1,7 +1,11 @@
 const express = require('express');
 const { USER_ROLES } = require('../../constants');
 const { DeveloperController } = require('../../controllers');
-const { AuthMiddlewares, validateRequest } = require('../../middlewares');
+const {
+    AuthMiddlewares,
+    validateRequest,
+    uploadDeveloperFiles,
+} = require('../../middlewares');
 const {
     developerProfileSchema,
     developerDocumentsSchema,
@@ -22,6 +26,7 @@ router.post(
 
 router.post(
     '/documents',
+    uploadDeveloperFiles,
     validateRequest(developerDocumentsSchema),
     DeveloperController.uploadDocuments
 );
