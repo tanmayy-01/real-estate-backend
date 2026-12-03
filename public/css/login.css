@@ -370,6 +370,55 @@ body {
   cursor: not-allowed;
 }
 
+.auth-card--signup {
+  padding: 36px 48px;
+}
+
+.auth-card--signup .auth-header {
+  margin-bottom: 18px;
+}
+
+.auth-card--signup .form-group {
+  margin-bottom: 14px;
+}
+
+.auth-card--signup .divider {
+  margin: 18px 0;
+}
+
+.auth-card--signup .social-grid {
+  margin-bottom: 18px;
+}
+
+.role-tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin-bottom: 20px;
+}
+
+.role-tab {
+  height: 40px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  font-family: inherit;
+  font-size: 0.85rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+}
+
+.role-tab:hover {
+  color: var(--text-primary);
+}
+
+.role-tab.is-active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+  background: linear-gradient(180deg, rgba(124, 93, 250, 0.02) 0%, rgba(124, 93, 250, 0.14) 100%);
+}
+
 @media (max-width: 960px) {
   .auth-layout {
     grid-template-columns: 1fr;

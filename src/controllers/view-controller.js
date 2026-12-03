@@ -11,6 +11,10 @@ const renderLogin = (req, res) => {
     return res.render('login', { error: null });
 };
 
+const renderSignup = (req, res) => {
+    return res.render('signup', { error: null });
+};
+
 const renderForgotPassword = (req, res) => {
     return res.render('forgot-password', { error: null });
 };
@@ -37,6 +41,7 @@ const renderResetPassword = (req, res) => {
 module.exports = {
     renderHome,
     renderLogin,
+    renderSignup,
     renderForgotPassword,
     renderVerifyOtp,
     renderResetPassword,
