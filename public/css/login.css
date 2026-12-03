@@ -565,12 +565,39 @@ body {
   line-height: 1.4;
 }
 
+.dropzone-selected {
+  display: none;
+  margin-top: 8px;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.dropzone-selected.is-visible {
+  display: flex;
+}
+
 .dropzone-file {
-  margin-top: 6px;
   font-size: 0.78rem;
   font-weight: 500;
   color: var(--accent);
   word-break: break-all;
+}
+
+.dropzone-remove {
+  border: 1px solid #fecaca;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-family: inherit;
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 2px 8px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.dropzone-remove:hover {
+  background: #fee2e2;
 }
 
 @media (max-width: 960px) {

@@ -75,7 +75,10 @@
             <div class="dropzone" data-input="gov_id">
               <p class="dropzone-title">Drag &amp; drop OR click to browse</p>
               <p class="dropzone-meta">Supported formats: PDF, JPG, PNG<br />Max size: 10 MB</p>
-              <p class="dropzone-file" id="gov_id-name"></p>
+              <div class="dropzone-selected" id="gov_id-selected">
+                <span class="dropzone-file" id="gov_id-name"></span>
+                <button type="button" class="dropzone-remove" data-remove="gov_id">Remove</button>
+              </div>
               <input type="file" id="gov_id" name="gov_id" accept=".pdf,.jpg,.jpeg,.png" hidden />
             </div>
           </div>
@@ -86,7 +89,10 @@
             <div class="dropzone" data-input="reg_certificate">
               <p class="dropzone-title">Drag &amp; drop OR click to browse</p>
               <p class="dropzone-meta">Supported formats: PDF, JPG, PNG<br />Max size: 10 MB</p>
-              <p class="dropzone-file" id="reg_certificate-name"></p>
+              <div class="dropzone-selected" id="reg_certificate-selected">
+                <span class="dropzone-file" id="reg_certificate-name"></span>
+                <button type="button" class="dropzone-remove" data-remove="reg_certificate">Remove</button>
+              </div>
               <input type="file" id="reg_certificate" name="reg_certificate" accept=".pdf,.jpg,.jpeg,.png" hidden />
             </div>
           </div>
@@ -97,7 +103,10 @@
             <div class="dropzone" data-input="profile_photo">
               <p class="dropzone-title">Drag &amp; drop OR click to browse</p>
               <p class="dropzone-meta">Supported formats: JPG, PNG<br />Max size: 10 MB</p>
-              <p class="dropzone-file" id="profile_photo-name"></p>
+              <div class="dropzone-selected" id="profile_photo-selected">
+                <span class="dropzone-file" id="profile_photo-name"></span>
+                <button type="button" class="dropzone-remove" data-remove="profile_photo">Remove</button>
+              </div>
               <input type="file" id="profile_photo" name="profile_photo" accept=".jpg,.jpeg,.png" hidden />
             </div>
           </div>
@@ -124,6 +133,14 @@
       if (!file) return;
       selectedFiles[fieldName] = file;
       document.getElementById(`${fieldName}-name`).textContent = file.name;
+      document.getElementById(`${fieldName}-selected`).classList.add('is-visible');
+    }
+
+    function clearSelectedFile(fieldName) {
+      delete selectedFiles[fieldName];
+      document.getElementById(fieldName).value = '';
+      document.getElementById(`${fieldName}-name`).textContent = '';
+      document.getElementById(`${fieldName}-selected`).classList.remove('is-visible');
     }
 
     const dropdown = document.querySelector('.custom-select');
@@ -160,7 +177,15 @@
     document.querySelectorAll('.dropzone').forEach((zone) => {
       const input = document.getElementById(zone.dataset.input);
 
-      zone.addEventListener('click', () => input.click());
+      zone.addEventListener('click', () => {
+        input.value = '';
+        input.click();
+      });
+
+      zone.querySelector('.dropzone-remove').addEventListener('click', (e) => {
+        e.stopPropagation();
+        clearSelectedFile(input.id);
+      });
 
       input.addEventListener('change', () => {
         if (input.files[0]) setSelectedFile(input.id, input.files[0]);
