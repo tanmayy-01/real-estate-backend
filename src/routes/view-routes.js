@@ -10,5 +10,6 @@ router.get('/signup', ViewController.renderSignup);
 router.get('/forgot-password', ViewController.renderForgotPassword);
 router.get('/verify-otp', ViewController.renderVerifyOtp);
 router.get('/reset-password', AuthMiddlewares.requireResetAuth, ViewController.renderResetPassword);
+router.get('/professional-info', AuthMiddlewares.requireViewAuth, ViewController.renderProfessionalInfo);
 
 module.exports = router;

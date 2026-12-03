@@ -1,3 +1,5 @@
+const { USER_ROLES } = require('../constants');
+
 const renderHome = (req, res) => {
     const user = {
         name: req.user?.full_name || req.user?.email || 'User',
@@ -24,7 +26,7 @@ const renderVerifyOtp = (req, res) => {
     const purpose = req.query.purpose === 'password_reset'
         ? 'password_reset'
         : 'email_verification';
-    const backUrl = purpose === 'password_reset' ? '/forgot-password' : '/login';
+    const backUrl = purpose === 'password_reset' ? '/forgot-password' : '/signup';
 
     return res.render('verify-otp', {
         email,
@@ -38,6 +40,18 @@ const renderResetPassword = (req, res) => {
     return res.render('reset-password', { error: null });
 };
 
+const renderProfessionalInfo = (req, res) => {
+    const roles = Array.isArray(req.user?.roles)
+        ? req.user.roles
+        : req.user?.role
+            ? [req.user.role]
+            : [];
+    if (!roles.includes(USER_ROLES.DEVELOPER)) {
+        return res.redirect('/');
+    }
+    return res.render('professional-info', { error: null });
+};
+
 module.exports = {
     renderHome,
     renderLogin,
@@ -45,4 +59,5 @@ module.exports = {
     renderForgotPassword,
     renderVerifyOtp,
     renderResetPassword,
+    renderProfessionalInfo,
 };

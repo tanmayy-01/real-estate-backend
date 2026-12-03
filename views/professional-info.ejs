@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Professional Information | Real Estate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/login.css" />
+</head>
+
+<body>
+  <main class="auth-layout">
+    <!-- Left Branding & Hero Section -->
+    <section class="auth-hero">
+      <header class="auth-topbar">
+        <a href="/" class="brand-name">Real Estate</a>
+        <a href="/verify-otp" class="back-link">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 18 9 12 15 6"></polyline>
+          </svg>
+          Go back
+        </a>
+      </header>
+
+      <h1 class="hero-copy">
+        Provide your professional details to get verified and start managing listings, clients, and projects seamlessly
+      </h1>
+    </section>
+
+    <!-- Right Professional Information Card -->
+    <section class="auth-card-wrapper">
+      <div class="auth-card auth-card--signup">
+        <div class="auth-header">
+          <h2 class="auth-title">Professional Information</h2>
+          <p class="auth-subtitle">
+            Add your agency or personal info to get verified and start managing listings and clients.
+          </p>
+        </div>
+
+        <div id="auth-alert" class="alert <%= error ? 'alert-error is-visible' : '' %>" role="alert">
+          <%= error || '' %>
+        </div>
+
+        <form id="professional-info-form" novalidate>
+          <div class="form-group">
+            <label for="company_name" class="form-label">
+              Company Name <span class="label-hint">(optional)</span>
+            </label>
+            <input type="text" id="company_name" name="company_name" class="form-input form-input--plain"
+              placeholder="Enter Name" />
+          </div>
+
+          <div class="form-group">
+            <label for="type" class="form-label">Type of Developer:</label>
+            <select id="type" name="type" class="form-select" required>
+              <option value="" disabled selected hidden>Select</option>
+              <option value="individual">Individual</option>
+              <option value="company">Company</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="registration_number" class="form-label">License / Registration Number</label>
+            <input type="text" id="registration_number" name="registration_number" class="form-input form-input--plain"
+              placeholder="Enter License / Registration Number" required />
+          </div>
+
+          <div class="form-group">
+            <label for="experience_level" class="form-label">Experience Level</label>
+            <select id="experience_level" name="experience_level" class="form-select" required>
+              <option value="" disabled selected hidden>Select</option>
+              <option value="0-2 years">0-2 years</option>
+              <option value="3-5 years">3-5 years</option>
+              <option value="6-10 years">6-10 years</option>
+              <option value="10+ years">10+ years</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="location" class="form-label">Location</label>
+            <input type="text" id="location" name="location" class="form-input form-input--plain"
+              placeholder="Enter Location" required />
+          </div>
+
+          <button type="submit" id="submit-btn" class="btn-primary">Next</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <script src="/axios/axios.min.js"></script>
+  <script>
+    const form = document.getElementById('professional-info-form');
+    const submitBtn = document.getElementById('submit-btn');
+    const alertBox = document.getElementById('auth-alert');
+
+    function showAlert(message, type) {
+      alertBox.textContent = message;
+      alertBox.className = 'alert is-visible ' + (type === 'success' ? 'alert-success' : 'alert-error');
+    }
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      alertBox.className = 'alert';
+
+      const companyName = document.getElementById('company_name').value.trim();
+      const payload = {
+        type: document.getElementById('type').value,
+        registration_number: document.getElementById('registration_number').value.trim(),
+        experience_level: document.getElementById('experience_level').value,
+        location: document.getElementById('location').value.trim(),
+      };
+      if (companyName) {
+        payload.company_name = companyName;
+      }
+
+      if (!payload.type || !payload.registration_number || !payload.experience_level || !payload.location) {
+        return showAlert('Please fill in all required fields.', 'error');
+      }
+      if (payload.type === 'company' && !payload.company_name) {
+        return showAlert('Company name is required for company developers.', 'error');
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'Saving...';
+
+      try {
+        const { data: result } = await axios.post('/api/v1/developers/profile', payload);
+        showAlert('Professional information saved! Redirecting...', 'success');
+        window.location.href = result.data?.next_step === 'document_upload' ? '/document-upload' : '/';
+      } catch (err) {
+        const data = err.response?.data;
+        const msg = data?.error?.[0] || data?.message || 'Unable to save professional information.';
+        showAlert(msg, 'error');
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = 'Next';
+      }
+    });
+  </script>
+</body>
+
+</html>
