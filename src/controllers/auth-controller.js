@@ -1,5 +1,6 @@
 const { STATUS_CODES } = require('../constants');
 const { AuthService } = require('../services');
+const { AuthMiddlewares } = require('../middlewares');
 const { successResponse } = require('../utils');
 
 const authService = new AuthService();
@@ -35,7 +36,15 @@ const signup = async (req, res, next) => {
 const verifyOtp = async (req, res, next) => {
     try {
         const result = await authService.verifyOtp(req.body);
-        setAuthCookie(res, result.token);
+        if (result.reset_token) {
+            res.cookie('reset_token', result.reset_token, {
+                httpOnly: true,
+                sameSite: 'lax',
+                maxAge: 10 * 60 * 1000,
+            });
+        } else {
+            setAuthCookie(res, result.token);
+        }
         return res
             .status(STATUS_CODES.OK)
             .json(successResponse('OTP verified successfully', result));
@@ -76,7 +85,13 @@ const logout = (req, res) => {
 
 const resetPassword = async (req, res, next) => {
     try {
-        const result = await authService.resetPassword(req.body);
+        const cookies = AuthMiddlewares.parseCookies(req.headers.cookie);
+        const resetToken = cookies.reset_token || req.body.reset_token;
+        const result = await authService.resetPassword({
+            ...req.body,
+            reset_token: resetToken,
+        });
+        res.clearCookie('reset_token');
         return res
             .status(STATUS_CODES.OK)
             .json(successResponse('Password reset successful', result));

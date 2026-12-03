@@ -15,8 +15,29 @@ const renderForgotPassword = (req, res) => {
     return res.render('forgot-password', { error: null });
 };
 
+const renderVerifyOtp = (req, res) => {
+    const email = req.query.email || '';
+    const purpose = req.query.purpose === 'password_reset'
+        ? 'password_reset'
+        : 'email_verification';
+    const backUrl = purpose === 'password_reset' ? '/forgot-password' : '/login';
+
+    return res.render('verify-otp', {
+        email,
+        purpose,
+        backUrl,
+        error: null,
+    });
+};
+
+const renderResetPassword = (req, res) => {
+    return res.render('reset-password', { error: null });
+};
+
 module.exports = {
     renderHome,
     renderLogin,
     renderForgotPassword,
+    renderVerifyOtp,
+    renderResetPassword,
 };

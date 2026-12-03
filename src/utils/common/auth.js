@@ -14,8 +14,8 @@ const comparePassword = async (plainPassword, hashedPassword) => {
     return await bcrypt.compare(plainPassword, hashedPassword);
 };
 
-const generateToken = (payload) => {
-    return jwt.sign(payload, JWT_SECRET, { expiresIn: JWT_EXPIRY });
+const generateToken = (payload, expiresIn = JWT_EXPIRY) => {
+    return jwt.sign(payload, JWT_SECRET, { expiresIn });
 };
 
 const verifyToken = (token) => {

@@ -87,8 +87,8 @@ const loginSchema = z
 
 const resetPasswordSchema = z
     .object({
-        email: emailSchema,
-        otp: otpSchema,
+        email: z.preprocess(emptyToUndefined, emailSchema.optional()),
+        otp: z.preprocess(emptyToUndefined, otpSchema.optional()),
         new_password: passwordSchema,
         confirm_password: z
             .string()

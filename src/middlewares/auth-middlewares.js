@@ -1,4 +1,4 @@
-const { STATUS_CODES } = require('../constants');
+const { STATUS_CODES, OTP_PURPOSES } = require('../constants');
 const { errorResponse, verifyToken } = require('../utils');
 
 const parseCookies = (cookieHeader = '') => {
@@ -67,6 +67,28 @@ const requireViewAuth = (req, res, next) => {
     }
 };
 
+const requireResetAuth = (req, res, next) => {
+    try {
+        const cookies = parseCookies(req.headers.cookie);
+        const resetToken = cookies.reset_token;
+        if (!resetToken) {
+            return res.redirect('/forgot-password');
+        }
+
+        const decoded = verifyToken(resetToken);
+        if (decoded.purpose !== OTP_PURPOSES.PASSWORD_RESET) {
+            res.clearCookie('reset_token');
+            return res.redirect('/forgot-password');
+        }
+
+        req.resetUser = decoded;
+        next();
+    } catch (error) {
+        res.clearCookie('reset_token');
+        return res.redirect('/forgot-password');
+    }
+};
+
 const checkRole = (...allowedRoles) => {
     return (req, res, next) => {
         const userRoles = Array.isArray(req.user?.roles)
@@ -97,7 +119,9 @@ const checkRole = (...allowedRoles) => {
 };
 
 module.exports = {
+    parseCookies,
     checkAuth,
     requireViewAuth,
+    requireResetAuth,
     checkRole
 };

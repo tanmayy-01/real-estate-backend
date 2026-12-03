@@ -13,6 +13,7 @@ const {
     hashPassword,
     comparePassword,
     generateToken,
+    verifyToken,
     generateOtp,
     sendOtpEmail,
 } = require('../utils');
@@ -228,6 +229,22 @@ class AuthService {
             return user;
         });
 
+        if (purpose === OTP_PURPOSES.PASSWORD_RESET) {
+            return {
+                email: updatedUser.email,
+                purpose,
+                reset_token: generateToken(
+                    {
+                        id: updatedUser.id,
+                        email: updatedUser.email,
+                        purpose: OTP_PURPOSES.PASSWORD_RESET,
+                    },
+                    '10m'
+                ),
+                next_step: 'reset_password',
+            };
+        }
+
         return await this._buildAuthResponse(updatedUser);
     }
 
@@ -297,28 +314,57 @@ class AuthService {
     }
 
     /**
-     * Reset user password after verifying the password_reset OTP.
+     * Reset user password after OTP verification (via reset_token cookie or email + otp).
      */
-    async resetPassword({ email, otp, new_password }) {
-        const user = await this.userRepository.findByEmail(email);
+    async resetPassword({ email, otp, new_password, reset_token }) {
+        let targetEmail = email;
+        let otpRecord = null;
+
+        if (reset_token) {
+            let decoded;
+            try {
+                decoded = verifyToken(reset_token);
+            } catch (error) {
+                throw new AppError(
+                    'Reset session expired or invalid. Please verify OTP again',
+                    STATUS_CODES.UNAUTHORIZED
+                );
+            }
+
+            if (decoded.purpose !== OTP_PURPOSES.PASSWORD_RESET || !decoded.email) {
+                throw new AppError('Invalid password reset token', STATUS_CODES.UNAUTHORIZED);
+            }
+            targetEmail = decoded.email;
+        } else if (!email || !otp) {
+            throw new AppError(
+                'OTP verification is required before resetting password',
+                STATUS_CODES.UNAUTHORIZED
+            );
+        }
+
+        const user = await this.userRepository.findByEmail(targetEmail);
         if (!user) {
             throw new AppError('User not found', STATUS_CODES.NOT_FOUND);
         }
 
-        const otpRecord = await this._verifyOtpRecord(
-            email,
-            otp,
-            OTP_PURPOSES.PASSWORD_RESET
-        );
+        if (!reset_token) {
+            otpRecord = await this._verifyOtpRecord(
+                targetEmail,
+                otp,
+                OTP_PURPOSES.PASSWORD_RESET
+            );
+        }
 
         const passwordHash = await hashPassword(new_password);
 
         await sequelize.transaction(async (transaction) => {
-            await this.otpRepository.update(
-                otpRecord.id,
-                { is_used: true },
-                { transaction }
-            );
+            if (otpRecord) {
+                await this.otpRepository.update(
+                    otpRecord.id,
+                    { is_used: true },
+                    { transaction }
+                );
+            }
 
             await this.userRepository.update(
                 user.id,
