@@ -7,6 +7,7 @@ const {
   getPropertyByIdRepository,
   updatePropertyRepository,
   deletePropertyRepository,
+  countPropertiesRepository
 } = require("../repositories");
 
 const developerRepository = new DeveloperRepository();
@@ -67,10 +68,17 @@ const deletePropertyService = async (id, developerId) => {
   return { id: propertyId };
 };
 
+const getPropertyCountService = async (developerId) => {
+  return await countPropertiesRepository(
+    developerId ? { where: { developer_id: developerId } } : {}
+  );
+};
+
 module.exports = {
   createPropertyService,
   getAllPropertiesService,
   getPropertyByIdService,
   updatePropertyService,
   deletePropertyService,
+  getPropertyCountService,
 };

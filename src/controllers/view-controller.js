@@ -1,4 +1,5 @@
 const { USER_ROLES } = require('../constants');
+const { getPropertyCountService } = require('../services');
 
 const isDeveloper = (user) => {
     const roles = Array.isArray(user?.roles)
@@ -9,13 +10,19 @@ const isDeveloper = (user) => {
     return roles.includes(USER_ROLES.DEVELOPER);
 };
 
-const renderHome = (req, res) => {
-    const user = {
-        name: req.user?.full_name || req.user?.email || 'User',
-        email: req.user?.email || '',
-        role: req.user?.role || '',
-    };
-    return res.render('dashboard', { user });
+const renderHome = async (req, res, next) => {
+    try {
+        const user = {
+            name: req.user?.full_name || req.user?.email || 'User',
+            email: req.user?.email || '',
+            role: req.user?.role || '',
+        };
+        const developerId = isDeveloper(req.user) ? req.user.id : null;
+        const totalProperties = await getPropertyCountService(developerId);
+        return res.render('dashboard', { user, totalProperties });
+    } catch (error) {
+        next(error);
+    }
 };
 
 const renderLogin = (req, res) => {

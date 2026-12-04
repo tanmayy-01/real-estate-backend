@@ -13,10 +13,13 @@ const updatePropertyRepository = (id, data) => crud.update(id, data);
 
 const deletePropertyRepository = (id) => crud.destroy(id);
 
+const countPropertiesRepository = (options = {}) => crud.count(options);
+
 module.exports = {
-  createPropertyRepository ,
+  createPropertyRepository,
   getAllPropertiesRepository,
   getPropertyByIdRepository,
   updatePropertyRepository,
   deletePropertyRepository,
+  countPropertiesRepository
 };

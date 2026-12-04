@@ -21,7 +21,6 @@ router.get('/all-properties', getAllPropertiesController);
 router.post('/', validateRequest(createPropertySchema), createPropertyController);
 router.get('/:id', getPropertyByIdController);
 router.patch('/:id', validateRequest(updatePropertySchema), updatePropertyController);
-router.put('/:id', validateRequest(updatePropertySchema), updatePropertyController);
 router.delete('/:id', deletePropertyController);
 
 module.exports = router;
