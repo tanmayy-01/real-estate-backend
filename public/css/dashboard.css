@@ -48,6 +48,12 @@
   box-shadow: 0 6px 16px rgba(124, 93, 250, 0.25);
 }
 
+.btn-primary:hover,
+.btn-add-property:hover {
+  background: #6c47ff;
+}
+
+
 .banner-illustration {
   display: flex;
   align-items: flex-end;

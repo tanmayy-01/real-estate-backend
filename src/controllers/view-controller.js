@@ -63,6 +63,10 @@ const renderDocumentUpload = (req, res) => {
     return res.render('document-upload', { error: null });
 };
 
+const renderProperties = (req, res) => {
+    return res.render('properties', { user: req.user });
+};
+
 module.exports = {
     renderHome,
     renderLogin,
@@ -72,4 +76,5 @@ module.exports = {
     renderResetPassword,
     renderProfessionalInfo,
     renderDocumentUpload,
+    renderProperties,
 };

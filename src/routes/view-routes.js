@@ -13,4 +13,7 @@ router.get('/reset-password', AuthMiddlewares.requireResetAuth, ViewController.r
 router.get('/professional-info', AuthMiddlewares.requireViewAuth, ViewController.renderProfessionalInfo);
 router.get('/document-upload', AuthMiddlewares.requireViewAuth, ViewController.renderDocumentUpload);
 
+router.get('/dashboard', AuthMiddlewares.requireViewAuth, ViewController.renderHome);
+router.get('/properties', AuthMiddlewares.requireViewAuth, ViewController.renderProperties);
+
 module.exports = router;

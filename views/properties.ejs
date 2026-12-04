@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Real Estate - Dashboard</title>
+  <link rel="stylesheet" href="/css/properties.css" />
+</head>
+<body>
+  <div class="app-layout">
+    <%- include('partials/sidebar', { activePage: 'properties' }) %>
+    <main class="main-wrapper">
+
+      <header class="topbar">
+        <div class="header-title">My Properties</div>
+      </header>
+
+      <section class="properties-toolbar">
+        <div class="search-group">
+             <input 
+                type="text"
+                id="property-search-input"
+                placeholder="Search property"
+                autocomplete="off"
+            />
+
+            <button type="button" id="property-search-btn" class="btn-search">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"></circle>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+                <span>Search</span>
+            </button>
+        </div>
+        <a href="/add-property" class="btn-add-property">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>Add New Property</span>
+        </a>
+       
+      </section>
+
+    </main>
+  </div>
+</body>
+</html>
