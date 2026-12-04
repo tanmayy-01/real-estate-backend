@@ -15,7 +15,7 @@ const renderHome = (req, res) => {
         email: req.user?.email || '',
         role: req.user?.role || '',
     };
-    return res.render('index', { user });
+    return res.render('dashboard', { user });
 };
 
 const renderLogin = (req, res) => {
