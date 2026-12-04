@@ -3,4 +3,5 @@ module.exports = {
     AuthController: require('./auth-controller'),
     DeveloperController: require('./developer-controller'),
     ViewController: require('./view-controller'),
+    ...require('./property-controller'),
 };

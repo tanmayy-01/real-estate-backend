@@ -102,11 +102,11 @@ module.exports = (sequelize, DataTypes) => {
       },
       latitude: {
         type: DataTypes.DECIMAL(10, 8),
-        allowNull: false,
+        allowNull: true,
       },
       longitude: {
         type: DataTypes.DECIMAL(11, 8),
-        allowNull: false,
+        allowNull: true,
       },
       total_area: {
         type: DataTypes.DECIMAL(12, 2),
@@ -154,7 +154,7 @@ module.exports = (sequelize, DataTypes) => {
       sequelize,
       modelName: "Property",
       tableName: "properties",
-      underscored: true,
+      underscored: false,
     },
   );
   return Property;

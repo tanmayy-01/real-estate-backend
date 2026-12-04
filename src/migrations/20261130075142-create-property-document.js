@@ -25,15 +25,15 @@ module.exports = {
       },
       document_type: {
         type: Sequelize.ENUM(...Object.values(PROPERTY_DOCUMENT_TYPES)),
-        allowNull: false,
+        allowNull: true,
       },
       file_url: {
         type: Sequelize.TEXT,
-        allowNull: false,
+        allowNull: true,
       },
       verification_status: {
         type: Sequelize.ENUM(...Object.values(STATUS)),
-        allowNull: false,
+        allowNull: true,
         defaultValue: STATUS.PENDING,
       },
       rejection_reason: {

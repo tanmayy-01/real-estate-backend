@@ -79,11 +79,11 @@ module.exports = {
       },
       latitude: {
         type: Sequelize.DECIMAL(10, 8),
-        allowNull: false,
+        allowNull: true,
       },
       longitude: {
         type: Sequelize.DECIMAL(11, 8),
-        allowNull: false,
+        allowNull: true,
       },
       total_area: {
         type: Sequelize.DECIMAL(12, 2),

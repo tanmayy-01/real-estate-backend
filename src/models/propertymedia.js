@@ -25,15 +25,15 @@ module.exports = (sequelize, DataTypes) => {
     },
     media_type: {
       type: DataTypes.ENUM(...Object.values(PROPERTY_MEDIA_TYPES)),
-      allowNull: false
+      allowNull: true
     },
     file_url: {
       type: DataTypes.TEXT,
-      allowNull: false
+      allowNull: true
     },
     display_order: {
       type: DataTypes.INTEGER,
-      allowNull: false,
+      allowNull: true,
       defaultValue: 0
     },
   }, {

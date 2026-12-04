@@ -6,4 +6,5 @@ module.exports = {
     OtpRepository: require('./otp-repository'),
     DeveloperRepository: require('./developer-repository'),
     DeveloperDocumentRepository: require('./developer-document-repository'),
+    ...require('./property-repository'),
 };
