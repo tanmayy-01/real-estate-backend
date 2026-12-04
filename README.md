@@ -31,6 +31,11 @@ All responses use: `{ success, message, data, error }`.
 | `POST` | `/api/v1/developers/profile` | Session (`developer`) | Step 3: Save developer professional info |
 | `POST` | `/api/v1/developers/documents` | Session (`developer`) | Step 4: Save/upload verification document |
 | `GET` | `/api/v1/developers/onboarding-status` | Session (`developer`) | Get developer onboarding progress |
+| `POST` | `/api/v1/properties` | Session (`developer`) | Create a property listing |
+| `GET` | `/api/v1/properties/all-properties` | Session (`developer`) | List all properties |
+| `GET` | `/api/v1/properties/:id` | Session (`developer`) | Get a single property by ID |
+| `PATCH` / `PUT` | `/api/v1/properties/:id` | Session (`developer`) | Update an owned property |
+| `DELETE` | `/api/v1/properties/:id` | Session (`developer`) | Delete an owned property |
 
 ---
 
