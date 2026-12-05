@@ -4,6 +4,11 @@ const {
   getPropertyByIdService,
   updatePropertyService,
   deletePropertyService,
+  createPropertyConfigService,
+  getAllPropertyConfigsService,
+  getPropertyConfigByIdService,
+  updatePropertyConfigService,
+  deletePropertyConfigService,
 } = require("../services");
 const { STATUS_CODES } = require("../constants");
 const { successResponse, errorResponse } = require("../utils");
@@ -67,10 +72,76 @@ const deletePropertyController = async (req, res, next) => {
   }
 };
 
+const createPropertyConfigController = async (req, res, next) => {
+  try {
+    const config = await createPropertyConfigService(
+      req.params.propertyId,
+      req.body
+    );
+    return res
+      .status(STATUS_CODES.CREATED)
+      .json(successResponse("Property config created successfully", config));
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getAllPropertyConfigsController = async (req, res, next) => {
+  try {
+    const configs = await getAllPropertyConfigsService(req.params.propertyId);
+    return res
+      .status(STATUS_CODES.OK)
+      .json(successResponse("All property configs fetched successfully", configs));
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getPropertyConfigByIdController = async (req, res, next) => {
+  try {
+    const config = await getPropertyConfigByIdService(req.params.configId);
+    return res
+      .status(STATUS_CODES.OK)
+      .json(successResponse("Property config fetched successfully", config));
+  } catch (error) {
+    next(error);
+  }
+};
+
+const updatePropertyConfigController = async (req, res, next) => {
+  try {
+    const config = await updatePropertyConfigService(
+      req.params.configId,
+      req.body
+    );
+    return res
+      .status(STATUS_CODES.OK)
+      .json(successResponse("Property config updated successfully", config));
+  } catch (error) {
+    next(error);
+  }
+};
+
+const deletePropertyConfigController = async (req, res, next) => {
+  try {
+    const result = await deletePropertyConfigService(req.params.configId);
+    return res
+      .status(STATUS_CODES.OK)
+      .json(successResponse("Property config deleted successfully", result));
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createPropertyController,
   getAllPropertiesController,
   getPropertyByIdController,
   updatePropertyController,
   deletePropertyController,
+  createPropertyConfigController,
+  getAllPropertyConfigsController,
+  getPropertyConfigByIdController,
+  updatePropertyConfigController,
+  deletePropertyConfigController,
 };

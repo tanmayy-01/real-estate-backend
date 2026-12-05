@@ -13,6 +13,9 @@ const {
   getPropertyConfigByIdRepository,
   updatePropertyConfigRepository,
   deletePropertyConfigRepository,
+  createBulkPropertyConfigRepository,
+  createBulkPropertyMediaRepository,
+  createBulkPropertyDocsRepository
 } = require("../repositories");
 
 const developerRepository = new DeveloperRepository();
@@ -46,11 +49,40 @@ const createPropertyService = async (developerId, data) => {
     );
   }
 
-  return await createPropertyRepository({
-    ...data,
-    developer_id: developerId,
-    approval_status: STATUS.PENDING,
+  const { configurations = [], media = [], documents = [], ...propertyData } = data;
+
+  return await sequelize.transaction(async (transaction) => {
+    const property = await createPropertyRepository({
+      ...propertyData,
+      developer_id: developerId,
+      approval_status: STATUS.PENDING,
+    }, { transaction });
+
+    if (configurations.length > 0) {
+      await createBulkPropertyConfigRepository(configurations.map((c) => ({
+        ...c,
+        property_id: property.id,
+      })), { transaction });
+    }
+
+    if (media.length > 0) {
+      await createBulkPropertyMediaRepository(media.map((m) => ({
+        ...m,
+        property_id: property.id,
+      })), { transaction });
+    }
+
+    if (documents.length > 0) {
+      await createBulkPropertyDocsRepository(documents.map((d) => ({
+        ...d,
+        property_id: property.id,
+        verification_status: STATUS.PENDING,
+      })), { transaction });
+    }
+
+    return property;
   });
+
 };
 
 const getAllPropertiesService = async () => {
@@ -123,4 +155,5 @@ module.exports = {
   getPropertyConfigByIdService,
   updatePropertyConfigService,
   deletePropertyConfigService,
+  createBulkPropertyConfigRepository
 };

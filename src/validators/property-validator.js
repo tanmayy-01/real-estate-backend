@@ -8,9 +8,41 @@ const {
     STATE,
     COUNTRY,
     AMENITIES,
+    PROPERTY_MEDIA_TYPES,
+    PROPERTY_DOCUMENT_TYPES,
 } = require('../constants');
 
-const createPropertySchema = z.object({
+const emptyToNull = (val) => (val === '' || val === undefined ? null : val);
+
+const configItemSchema = z
+    .object({
+        configuration_name: z.string().trim().min(1, 'Configuration name is required'),
+        area_sqft: z.coerce.number().nonnegative().default(0),
+        total_units: z.coerce.number().int().nonnegative().default(0),
+        available_units: z.coerce.number().int().nonnegative().default(0),
+        price: z.coerce.number().nonnegative().default(0),
+        floor_plan_url: z.preprocess(
+            emptyToNull,
+            z.string().trim().min(1).nullable().optional()
+        ),
+    })
+    .refine((c) => c.available_units <= c.total_units, {
+        path: ['available_units'],
+        message: 'available_units cannot exceed total_units',
+    });
+
+const mediaItemSchema = z.object({
+    media_type: z.enum(Object.values(PROPERTY_MEDIA_TYPES)),
+    file_url: z.string().trim().min(1, 'Media file URL is required'),
+    display_order: z.coerce.number().int().nonnegative().default(0),
+});
+
+const documentItemSchema = z.object({
+    document_type: z.enum(Object.values(PROPERTY_DOCUMENT_TYPES)),
+    file_url: z.string().trim().min(1, 'Document file URL is required'),
+});
+
+const basePropertySchema = z.object({
     property_name: z.string().trim().min(2, 'Property name is required').max(150),
     property_type: z.enum(Object.values(PROPERTY_TYPES)),
     listing_purpose: z.enum(Object.values(PROPERTY_LISTING_PURPOSES)),
@@ -22,8 +54,14 @@ const createPropertySchema = z.object({
     locality: z.string().trim().min(1, 'Locality is required').max(150),
     postal_code: z.string().trim().min(2, 'Postal code is required').max(20),
     address: z.string().trim().min(3, 'Address is required'),
-    latitude: z.coerce.number().min(-90).max(90).optional().nullable(),
-    longitude: z.coerce.number().min(-180).max(180).optional().nullable(),
+    latitude: z.preprocess(
+        emptyToNull,
+        z.coerce.number().min(-90).max(90).nullable().optional()
+    ),
+    longitude: z.preprocess(
+        emptyToNull,
+        z.coerce.number().min(-180).max(180).nullable().optional()
+    ),
     total_area: z.coerce.number().positive('Total area must be positive'),
     total_units: z.coerce.number().int().positive('Total units must be a positive integer'),
     num_towers: z.coerce.number().int().nonnegative('Number of towers cannot be negative'),
@@ -35,13 +73,22 @@ const createPropertySchema = z.object({
     amenities: z.enum(Object.values(AMENITIES)),
 });
 
-const updatePropertySchema = createPropertySchema
+const createPropertySchema = basePropertySchema.extend({
+    configurations: z.array(configItemSchema).optional().default([]),
+    media: z.array(mediaItemSchema).optional().default([]),
+    documents: z.array(documentItemSchema).optional().default([]),
+});
+
+const updatePropertySchema = basePropertySchema
     .partial()
     .refine((data) => Object.keys(data).length > 0, {
         message: 'At least one field is required to update',
     });
 
 module.exports = {
+    configItemSchema,
+    mediaItemSchema,
+    documentItemSchema,
     createPropertySchema,
     updatePropertySchema,
 };

@@ -13,10 +13,13 @@ const updatePropertyConfigRepository = (id, data) => crud.update(id, data);
 
 const deletePropertyConfigRepository = (id) => crud.destroy(id);
 
+const createBulkPropertyConfigRepository = (data, options = {}) => crud.bulkCreate(data, options);
+
 module.exports = {
   createPropertyConfigRepository,
   getAllPropertyConfigsRepository,
   getPropertyConfigByIdRepository,
   updatePropertyConfigRepository,
   deletePropertyConfigRepository,
+  createBulkPropertyConfigRepository
 };
