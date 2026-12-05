@@ -7,7 +7,12 @@ const {
   getPropertyByIdRepository,
   updatePropertyRepository,
   deletePropertyRepository,
-  countPropertiesRepository
+  countPropertiesRepository,
+  createPropertyConfigRepository,
+  getAllPropertyConfigsRepository,
+  getPropertyConfigByIdRepository,
+  updatePropertyConfigRepository,
+  deletePropertyConfigRepository,
 } = require("../repositories");
 
 const developerRepository = new DeveloperRepository();
@@ -74,6 +79,38 @@ const getPropertyCountService = async (developerId) => {
   );
 };
 
+const createPropertyConfigService = async (propertyId, configData) => {
+  const property = await getPropertyByIdRepository(propertyId);
+  if (!property) {
+    throw new AppError("Property not found", STATUS_CODES.NOT_FOUND);
+  }
+  return await createPropertyConfigRepository({
+    ...configData,
+    property_id: propertyId
+  });
+};
+
+const getAllPropertyConfigsService = async (propertyId) => {
+  const property = await getPropertyByIdRepository(propertyId);
+  if (!property) {
+    throw new AppError("Property not found", STATUS_CODES.NOT_FOUND);
+  }
+  return await getAllPropertyConfigsRepository({ where: { property_id: propertyId } });
+};
+
+const getPropertyConfigByIdService = async (configId) => {
+  return await getPropertyConfigByIdRepository(configId);
+};
+
+const updatePropertyConfigService = async (configId, configData) => {
+  return await updatePropertyConfigRepository(configId, configData);
+};
+
+const deletePropertyConfigService = async (configId) => {
+  await deletePropertyConfigRepository(configId);
+  return { id: configId };
+};
+
 module.exports = {
   createPropertyService,
   getAllPropertiesService,
@@ -81,4 +118,9 @@ module.exports = {
   updatePropertyService,
   deletePropertyService,
   getPropertyCountService,
+  createPropertyConfigService,
+  getAllPropertyConfigsService,
+  getPropertyConfigByIdService,
+  updatePropertyConfigService,
+  deletePropertyConfigService,
 };

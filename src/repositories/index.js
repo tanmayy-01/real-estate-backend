@@ -7,4 +7,5 @@ module.exports = {
     DeveloperRepository: require('./developer-repository'),
     DeveloperDocumentRepository: require('./developer-document-repository'),
     ...require('./property-repository'),
+    ...require('./property-config-repository'),
 };
