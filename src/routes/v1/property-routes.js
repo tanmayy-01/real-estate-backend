@@ -17,7 +17,7 @@ router.use(
     AuthMiddlewares.checkRole(USER_ROLES.DEVELOPER)
 );
 
-router.get('/all-properties', getAllPropertiesController);
+router.get('/', getAllPropertiesController);
 router.post('/', validateRequest(createPropertySchema), createPropertyController);
 router.get('/:id', getPropertyByIdController);
 router.patch('/:id', validateRequest(updatePropertySchema), updatePropertyController);

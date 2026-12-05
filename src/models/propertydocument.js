@@ -44,7 +44,7 @@ module.exports = (sequelize, DataTypes) => {
     sequelize,
     modelName: 'PropertyDocument',
     tableName: 'property_documents',
-    underscored: true
+    underscored: false
   });
   return PropertyDocument;
 };

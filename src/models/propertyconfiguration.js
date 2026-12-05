@@ -54,7 +54,7 @@ module.exports = (sequelize, DataTypes) => {
     sequelize,
     modelName: 'PropertyConfiguration',
     tableName: 'property_configurations',
-    underscored: true
+    underscored: false
   });
   return PropertyConfiguration;
 };

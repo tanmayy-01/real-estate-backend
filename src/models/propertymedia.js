@@ -40,7 +40,7 @@ module.exports = (sequelize, DataTypes) => {
     sequelize,
     modelName: 'PropertyMedia',
     tableName: 'property_media',
-    underscored: true
+    underscored: false
   });
   return PropertyMedia;
 };

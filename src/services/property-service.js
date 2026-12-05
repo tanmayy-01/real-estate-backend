@@ -17,6 +17,7 @@ const {
   createBulkPropertyMediaRepository,
   createBulkPropertyDocsRepository
 } = require("../repositories");
+const { sequelize } = require("../models");
 
 const developerRepository = new DeveloperRepository();
 
@@ -85,13 +86,18 @@ const createPropertyService = async (developerId, data) => {
 
 };
 
-const getAllPropertiesService = async () => {
-  return await getAllPropertiesRepository();
+const getAllPropertiesService = async (developerId) => {
+  return await getAllPropertiesRepository({
+    ...(developerId ? { where: { developer_id: developerId } } : {}),
+    include: ['configurations', 'media', 'documents']
+  });
 };
 
 const getPropertyByIdService = async (id) => {
   const propertyId = parsePropertyId(id);
-  return await getPropertyByIdRepository(propertyId);
+  return await getPropertyByIdRepository(propertyId, {
+    include: ['configurations', 'media', 'documents'],
+  });
 };
 
 const updatePropertyService = async (id, developerId, data) => {

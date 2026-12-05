@@ -23,7 +23,7 @@ const renderHome = async (req, res, next) => {
     } catch (error) {
         next(error);
     }
-};
+}; 
 
 const renderLogin = (req, res) => {
     return res.render('login', { error: null });

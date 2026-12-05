@@ -3,11 +3,11 @@ const CrudRepository = require("./crud-repository");
 
 const crud = new CrudRepository(Property);
 
-const createPropertyRepository = (data) => crud.create(data);
+const createPropertyRepository = (data, options = {}) => crud.create(data, options);
 
 const getAllPropertiesRepository = (options = {}) => crud.getAll(options);
 
-const getPropertyByIdRepository = (id) => crud.get(id);
+const getPropertyByIdRepository = (id, options = {}) => crud.get(id, options);
 
 const updatePropertyRepository = (id, data) => crud.update(id, data);
 
