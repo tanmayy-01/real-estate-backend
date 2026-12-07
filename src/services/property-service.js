@@ -17,6 +17,7 @@ const {
   createBulkPropertyMediaRepository,
   createBulkPropertyDocsRepository
 } = require("../repositories");
+const { Op } = require("sequelize");
 const { sequelize } = require("../models");
 
 const developerRepository = new DeveloperRepository();
@@ -86,9 +87,23 @@ const createPropertyService = async (developerId, data) => {
 
 };
 
-const getAllPropertiesService = async (developerId) => {
+const getAllPropertiesService = async (developerId, search = "") => {
+  const query = typeof search === "string" ? search.trim() : "";
+  const where = {};
+
+  if (developerId) {
+    where.developer_id = developerId;
+  }
+
+  if (query) {
+    where[Op.or] = [
+      { property_name: { [Op.like]: `%${query}%` } },
+      { city: { [Op.like]: `%${query}%` } },
+    ];
+  }
+
   return await getAllPropertiesRepository({
-    ...(developerId ? { where: { developer_id: developerId } } : {}),
+    ...(developerId || query ? { where } : {}),
     include: ['configurations', 'media', 'documents']
   });
 };

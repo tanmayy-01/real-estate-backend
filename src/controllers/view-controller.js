@@ -115,14 +115,16 @@ const renderDocumentUpload = async (req, res, next) => {
 const renderProperties = async (req, res, next) => {
     try {
         if (await redirectToDeveloperStep(req, res)) return;
+        const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
         const developerId = isDeveloper(req.user) ? req.user.id : null;
-        const properties = await getAllPropertiesService(developerId);
+        const properties = await getAllPropertiesService(developerId, search);
         return res.render('properties', {
             layout: 'layouts/app',
             pageTitle: 'Real Estate - My Properties',
             activePage: 'properties',
             user: req.user,
             properties,
+            search,
         });
     } catch (error) {
         next(error);

@@ -26,7 +26,7 @@ const createPropertyController = async (req, res, next) => {
 
 const getAllPropertiesController = async (req, res, next) => {
   try {
-    const properties = await getAllPropertiesService(req.user.id);
+    const properties = await getAllPropertiesService(req.user.id, req.query.search);
     return res
       .status(STATUS_CODES.OK)
       .json(successResponse("All Properties fetched successfully", properties));
