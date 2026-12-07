@@ -50,7 +50,13 @@ const renderHome = async (req, res, next) => {
         };
         const developerId = isDeveloper(req.user) ? req.user.id : null;
         const totalProperties = await getPropertyCountService(developerId);
-        return res.render('dashboard', { user, totalProperties });
+        return res.render('dashboard', {
+            layout: 'layouts/app',
+            pageTitle: 'Real Estate - Dashboard',
+            activePage: 'dashboard',
+            user,
+            totalProperties,
+        });
     } catch (error) {
         next(error);
     }
@@ -110,7 +116,13 @@ const renderProperties = async (req, res, next) => {
         if (await redirectToDeveloperStep(req, res)) return;
         const developerId = isDeveloper(req.user) ? req.user.id : null;
         const properties = await getAllPropertiesService(developerId);
-        return res.render('properties', { user: req.user, properties });
+        return res.render('properties', {
+            layout: 'layouts/app',
+            pageTitle: 'Real Estate - My Properties',
+            activePage: 'properties',
+            user: req.user,
+            properties,
+        });
     } catch (error) {
         next(error);
     }
