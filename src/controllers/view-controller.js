@@ -1,5 +1,13 @@
 const { USER_ROLES } = require('../constants');
-const { getPropertyCountService } = require('../services');
+const { DeveloperService, getPropertyCountService } = require('../services');
+
+const developerService = new DeveloperService();
+
+const ONBOARDING_ROUTES = {
+    professional_info: '/professional-info',
+    document_upload: '/document-upload',
+    completed: '/',
+};
 
 const isDeveloper = (user) => {
     const roles = Array.isArray(user?.roles)
@@ -10,8 +18,27 @@ const isDeveloper = (user) => {
     return roles.includes(USER_ROLES.DEVELOPER);
 };
 
+const redirectToDeveloperStep = async (req, res, expectedStep = 'completed') => {
+    if (!isDeveloper(req.user)) {
+        if (expectedStep !== 'completed') {
+            res.redirect('/');
+            return true;
+        }
+        return false;
+    }
+
+    const { next_step } = await developerService.getOnboardingStatus(req.user.id);
+    if (next_step !== expectedStep) {
+        res.redirect(ONBOARDING_ROUTES[next_step] || '/');
+        return true;
+    }
+    return false;
+};
+
 const renderHome = async (req, res, next) => {
     try {
+        if (await redirectToDeveloperStep(req, res)) return;
+
         const user = {
             name: req.user?.full_name || req.user?.email || 'User',
             email: req.user?.email || '',
@@ -56,22 +83,31 @@ const renderResetPassword = (req, res) => {
     return res.render('reset-password', { error: null });
 };
 
-const renderProfessionalInfo = (req, res) => {
-    if (!isDeveloper(req.user)) {
-        return res.redirect('/');
+const renderProfessionalInfo = async (req, res, next) => {
+    try {
+        if (await redirectToDeveloperStep(req, res, 'professional_info')) return;
+        return res.render('professional-info', { error: null });
+    } catch (error) {
+        next(error);
     }
-    return res.render('professional-info', { error: null });
 };
 
-const renderDocumentUpload = (req, res) => {
-    if (!isDeveloper(req.user)) {
-        return res.redirect('/');
+const renderDocumentUpload = async (req, res, next) => {
+    try {
+        if (await redirectToDeveloperStep(req, res, 'document_upload')) return;
+        return res.render('document-upload', { error: null });
+    } catch (error) {
+        next(error);
     }
-    return res.render('document-upload', { error: null });
 };
 
-const renderProperties = (req, res) => {
-    return res.render('properties', { user: req.user });
+const renderProperties = async (req, res, next) => {
+    try {
+        if (await redirectToDeveloperStep(req, res)) return;
+        return res.render('properties', { user: req.user });
+    } catch (error) {
+        next(error);
+    }
 };
 
 module.exports = {
