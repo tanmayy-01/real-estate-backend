@@ -1,29 +1,22 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Upload Documents | Real Estate</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap"
-    rel="stylesheet"
-  />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/login.css" />
 </head>
+
 <body>
   <main class="auth-layout">
     <!-- Left Branding & Hero Section -->
     <section class="auth-hero">
       <header class="auth-topbar">
         <a href="/" class="brand-name">Real Estate</a>
-        <a href="/professional-info" class="back-link">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <polyline points="15 18 9 12 15 6"></polyline>
-          </svg>
-          Go back
-        </a>
       </header>
 
       <h1 class="hero-copy">
@@ -37,15 +30,14 @@
         <div class="auth-header">
           <h2 class="auth-title">Upload Documents</h2>
           <p class="auth-subtitle">
-            Upload the required documents to verify your identity and agency. This helps you gain trust and access all features.
+            Upload the required documents to verify your identity and agency. This helps you gain trust and access all
+            features.
           </p>
         </div>
 
-        <div
-          id="auth-alert"
-          class="alert <%= error ? 'alert-error is-visible' : '' %>"
-          role="alert"
-        ><%= error || '' %></div>
+        <div id="auth-alert" class="alert <%= error ? 'alert-error is-visible' : '' %>" role="alert">
+          <%= error || '' %>
+        </div>
 
         <form id="document-upload-form" novalidate>
           <!-- Government ID -->
@@ -53,15 +45,11 @@
             <label for="gov_id_type-trigger" class="form-label">Government ID</label>
             <div class="custom-select" data-target="gov_id_type">
               <input type="hidden" id="gov_id_type" name="gov_id_type" value="" />
-              <button
-                type="button"
-                id="gov_id_type-trigger"
-                class="custom-select-trigger is-placeholder"
-                aria-haspopup="listbox"
-                aria-expanded="false"
-              >
+              <button type="button" id="gov_id_type-trigger" class="custom-select-trigger is-placeholder"
+                aria-haspopup="listbox" aria-expanded="false">
                 <span class="custom-select-label">Select Document Type</span>
-                <svg class="custom-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <svg class="custom-select-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                  stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <polyline points="6 9 12 15 18 9"></polyline>
                 </svg>
               </button>
@@ -242,4 +230,5 @@
     });
   </script>
 </body>
+
 </html>
