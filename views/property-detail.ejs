@@ -1,0 +1,250 @@
+<% const defaultImage='/images/defualt-property.png' ; const images=Array.isArray(property.media) ?
+  property.media.filter((m)=> m.media_type === 'image' && m.file_url).map((m) => m.file_url)
+  : [];
+  const galleryImages = images.length > 0 ? images : [defaultImage];
+
+  const isReady = property.property_status === 'ready_to_move';
+  const statusLabel = isReady ? 'Ready to move' : 'Under Construction';
+  const purposeLabel = property.listing_purpose === 'rent' ? 'For Rent' : 'For Sale';
+
+  const formatLabel = (val) =>
+  String(val || '')
+  .replace(/_/g, ' ')
+  .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+  const formattedPrice = Number(property.starting_price || 0).toLocaleString('en-IN');
+  const listedDate = property.createdAt
+  ? new Date(property.createdAt).toLocaleDateString('en-IN', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  })
+  : '-';
+
+  const amenitiesList = Array.isArray(property.amenities)
+  ? property.amenities
+  : property.amenities
+  ? String(property.amenities).split(',').map((item) => item.trim()).filter(Boolean)
+  : [];
+  %>
+
+  <link rel="stylesheet" href="/css/property-detail.css" />
+
+  <header class="detail-topbar">
+    <a href="/properties" class="back-header-link">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+        stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"></polyline>
+      </svg>
+      <span>My Properties Detail</span>
+    </a>
+  </header>
+
+  <section class="detail-card detail-summary">
+    <div class="detail-gallery" id="property-gallery" data-images="<%= JSON.stringify(galleryImages) %>">
+      <img id="gallery-main-img" src="<%= galleryImages[0] %>" alt="<%= property.property_name %>"
+        onerror="this.onerror=null;this.src='<%= defaultImage %>';" />
+
+      <% if (galleryImages.length> 1) { %>
+        <button type="button" id="gallery-prev" class="gallery-nav gallery-prev"
+          aria-label="Previous image">&#10094;</button>
+        <button type="button" id="gallery-next" class="gallery-nav gallery-next"
+          aria-label="Next image">&#10095;</button>
+        <span id="gallery-counter" class="gallery-counter">1/<%= galleryImages.length %></span>
+        <% } %>
+    </div>
+
+    <div class="detail-info">
+      <div class="detail-badges">
+        <span class="detail-badge badge-purpose">
+          <%= purposeLabel %>
+        </span>
+        <span class="detail-badge <%= isReady ? 'badge-ready' : 'badge-construction' %>">
+          <%= statusLabel %>
+        </span>
+      </div>
+
+      <h1 class="detail-title">
+        <%= property.property_name %>
+      </h1>
+
+      <p class="detail-location">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+          stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+          <circle cx="12" cy="10" r="3"></circle>
+        </svg>
+        <span>
+          <%= property.locality %>, <%= formatLabel(property.city) %>
+        </span>
+      </p>
+
+      <div class="spec-list">
+        <div class="spec-row">
+          <span class="spec-label">Type:</span>
+          <span class="spec-value">
+            <%= formatLabel(property.property_type) %> (<%= formatLabel(property.listing_category) %>)
+          </span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label">Total Units:</span>
+          <span class="spec-value">
+            <%= property.total_units %>
+          </span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label">Total Area:</span>
+          <span class="spec-value">
+            <%= Number(property.total_area || 0).toLocaleString('en-IN') %> sq.ft.
+          </span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label">Towers / Floors:</span>
+          <span class="spec-value">
+            <%= property.num_towers %> Towers / <%= property.num_floors %> Floors
+          </span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label">Listed on:</span>
+          <span class="spec-value">
+            <%= listedDate %>
+          </span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-label">Starting Price:</span>
+          <span class="spec-value spec-price">&#8377;<%= formattedPrice %></span>
+        </div>
+      </div>
+
+      <div class="detail-actions">
+        <a href="/properties/<%= property.id %>/edit" class="btn-action btn-edit">Edit</a>
+        <button type="button" id="delete-property-btn" class="btn-action btn-delete" data-id="<%= property.id %>"
+          data-name="<%= property.property_name %>">
+          Delete
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="detail-card overview-section">
+    <h2 class="section-heading">Property Description</h2>
+    <p id="property-description" class="description-text">
+      <%= property.description %>
+    </p>
+    <% if (property.description && property.description.length> 220) { %>
+      <button type="button" id="toggle-description" class="btn-show-more">Show more</button>
+      <% } %>
+  </section>
+
+  <section class="detail-card overview-section">
+    <h2 class="section-heading">Overview</h2>
+    <div class="overview-grid">
+      <div class="overview-item">
+        <span class="overview-label">Builder</span>
+        <span class="overview-value">
+          <%= property.builder_name %>
+        </span>
+      </div>
+      <div class="overview-item">
+        <span class="overview-label">Year Built</span>
+        <span class="overview-value">
+          <%= property.year_built %>
+        </span>
+      </div>
+      <div class="overview-item">
+        <span class="overview-label">Approval Status</span>
+        <span class="overview-value">
+          <%= formatLabel(property.approval_status) %>
+        </span>
+      </div>
+      <div class="overview-item">
+        <span class="overview-label">Location</span>
+        <span class="overview-value">
+          <%= property.address %>, <%= formatLabel(property.state) %> - <%= property.postal_code %>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <section class="detail-card overview-section">
+    <h2 class="section-heading">Amenities &amp; Features</h2>
+    <% if (amenitiesList.length> 0) { %>
+      <ul class="amenities-list">
+        <% amenitiesList.forEach((item)=> { %>
+          <li>
+            <%= formatLabel(item) %>
+          </li>
+          <% }) %>
+      </ul>
+      <% } else { %>
+        <p class="muted-text">No amenities listed.</p>
+        <% } %>
+  </section>
+
+  <% if (property.configurations && property.configurations.length> 0) { %>
+    <section class="detail-card overview-section">
+      <h2 class="section-heading">Unit Configurations</h2>
+      <div class="config-grid">
+        <% property.configurations.forEach((config)=> { %>
+          <div class="config-item">
+            <div class="config-name">
+              <%= config.configuration_name %>
+            </div>
+            <div class="config-meta">
+              <%= Number(config.area_sqft).toLocaleString('en-IN') %> sq.ft. &bull; <%= config.available_units %>/<%=
+                    config.total_units %> available
+            </div>
+            <div class="config-price">&#8377;<%= Number(config.price || 0).toLocaleString('en-IN') %>
+            </div>
+          </div>
+          <% }) %>
+      </div>
+    </section>
+    <% } %>
+
+      <script>
+        const galleryEl = document.getElementById('property-gallery');
+        const galleryImages = JSON.parse(galleryEl?.dataset.images || '[]');
+        const mainImg = document.getElementById('gallery-main-img');
+        const prevBtn = document.getElementById('gallery-prev');
+        const nextBtn = document.getElementById('gallery-next');
+        const counterEl = document.getElementById('gallery-counter');
+        let currentIndex = 0;
+
+        const updateGallery = (nextIdx) => {
+          if (!galleryImages.length) return;
+          currentIndex = (nextIdx + galleryImages.length) % galleryImages.length;
+          mainImg.src = galleryImages[currentIndex];
+          if (counterEl) counterEl.textContent = `${currentIndex + 1}/${galleryImages.length}`;
+        };
+
+        prevBtn?.addEventListener('click', () => updateGallery(currentIndex - 1));
+        nextBtn?.addEventListener('click', () => updateGallery(currentIndex + 1));
+
+
+        const descEl = document.getElementById('property-description');
+        const toggleBtn = document.getElementById('toggle-description');
+        if (descEl && toggleBtn) {
+          descEl.classList.add('is-collapsed');
+          toggleBtn.addEventListener('click', () => {
+            const collapsed = descEl.classList.toggle('is-collapsed');
+            toggleBtn.textContent = collapsed ? 'Show more' : 'Show less';
+          });
+        }
+
+        const deleteBtn = document.getElementById('delete-property-btn');
+        deleteBtn?.addEventListener('click', () => {
+          const propertyId = deleteBtn.dataset.id;
+          const propertyName = deleteBtn.dataset.name || 'this property';
+
+          window.openConfirmModal({
+            title: 'Delete Property',
+            message: `Are you sure you want to delete "${propertyName}"? This action cannot be undone.`,
+            confirmText: 'Delete',
+            onConfirm: async () => {
+              await axios.delete(`/api/v1/properties/${propertyId}`);
+              window.location.href = '/properties';
+            },
+          });
+        });
+      </script>

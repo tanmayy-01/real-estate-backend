@@ -3,6 +3,7 @@ const {
     DeveloperService,
     getPropertyCountService,
     getAllPropertiesService,
+    getPropertyByIdService,
 } = require('../services');
 
 const developerService = new DeveloperService();
@@ -128,6 +129,28 @@ const renderProperties = async (req, res, next) => {
     }
 };
 
+const renderPropertyDetail = async (req, res, next) => {
+    try {
+        if (await redirectToDeveloperStep(req, res)) return;
+        const property = await getPropertyByIdService(req.params.id);
+        if (isDeveloper(req.user) && property.developer_id !== req.user.id) {
+            return res.redirect('/properties');
+        }
+        return res.render('property-detail', {
+            layout: 'layouts/app',
+            pageTitle: `${property.property_name} - Detail`,
+            activePage: 'properties',
+            user: req.user,
+            property,
+        });
+    } catch (error) {
+        if (error?.statusCode === 400 || error?.statusCode === 404) {
+            return res.redirect('/properties');
+        }
+        next(error);
+    }
+};
+
 module.exports = {
     renderHome,
     renderLogin,
@@ -138,4 +161,5 @@ module.exports = {
     renderProfessionalInfo,
     renderDocumentUpload,
     renderProperties,
+    renderPropertyDetail,
 };
