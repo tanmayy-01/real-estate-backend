@@ -42,34 +42,26 @@ class DeveloperService {
      * Step 3: Save developer professional details.
      */
     async submitProfessionalInfo(userId, data) {
-        const profile = await sequelize.transaction(async (transaction) => {
-            await this._ensureVerifiedDeveloper(userId, transaction);
+        await this._ensureVerifiedDeveloper(userId);
 
-            const existingProfile = await this.developerRepository.findByDeveloperId(
-                userId,
-                { transaction }
+        const existingProfile = await this.developerRepository.findByDeveloperId(userId);
+        if (existingProfile) {
+            throw new AppError(
+                'Developer professional profile already exists',
+                STATUS_CODES.CONFLICT
             );
-            if (existingProfile) {
-                throw new AppError(
-                    'Developer professional profile already exists',
-                    STATUS_CODES.CONFLICT
-                );
-            }
+        }
 
-            return await this.developerRepository.create(
-                {
-                    developer_id: userId,
-                    type: data.type,
-                    company_name:
-                        data.type === COMPANY_TYPES.COMPANY
-                            ? data.company_name
-                            : data.company_name || null,
-                    registration_number: data.registration_number,
-                    experience_level: data.experience_level,
-                    location: data.location,
-                },
-                { transaction }
-            );
+        const profile = await this.developerRepository.create({
+            developer_id: userId,
+            type: data.type,
+            company_name:
+                data.type === COMPANY_TYPES.COMPANY
+                    ? data.company_name
+                    : data.company_name || null,
+            registration_number: data.registration_number,
+            experience_level: data.experience_level,
+            location: data.location,
         });
 
         return {
