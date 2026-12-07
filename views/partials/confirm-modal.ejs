@@ -1,0 +1,67 @@
+<div id="confirm-modal" class="modal-overlay" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <h3 id="confirm-modal-title" class="modal-title">Confirm Action</h3>
+    <p id="confirm-modal-message" class="modal-message">Are you sure you want to continue?</p>
+
+    <div class="modal-actions">
+      <button type="button" id="confirm-modal-cancel" class="modal-btn modal-btn-cancel">Cancel</button>
+      <button type="button" id="confirm-modal-ok" class="modal-btn modal-btn-danger">Confirm</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (() => {
+    const modal = document.getElementById('confirm-modal');
+    const titleEl = document.getElementById('confirm-modal-title');
+    const messageEl = document.getElementById('confirm-modal-message');
+    const cancelBtn = document.getElementById('confirm-modal-cancel');
+    const okBtn = document.getElementById('confirm-modal-ok');
+
+    let activeHandler = null;
+
+    const closeConfirmModal = () => {
+      modal.hidden = true;
+      okBtn.disabled = false;
+      activeHandler = null;
+    };
+
+    window.openConfirmModal = ({
+      title = 'Confirm Action',
+      message = 'Are you sure you want to continue?',
+      confirmText = 'Confirm',
+      onConfirm,
+    }) => {
+      titleEl.textContent = title;
+      messageEl.textContent = message;
+      okBtn.textContent = confirmText;
+      activeHandler = onConfirm || null;
+      modal.hidden = false;
+    };
+
+    cancelBtn.addEventListener('click', closeConfirmModal);
+
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) closeConfirmModal();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !modal.hidden) closeConfirmModal();
+    });
+
+    okBtn.addEventListener('click', async () => {
+      if (!activeHandler) return closeConfirmModal();
+      const originalText = okBtn.textContent;
+      okBtn.disabled = true;
+      okBtn.textContent = 'Please wait...';
+      try {
+        await activeHandler();
+        closeConfirmModal();
+      } catch (err) {
+        okBtn.disabled = false;
+        okBtn.textContent = originalText;
+        alert(err.response?.data?.message || 'Action failed');
+      }
+    });
+  })();
+</script>

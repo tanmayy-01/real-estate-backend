@@ -42,7 +42,40 @@
        
       </section>
 
+      <% if (properties && properties.length > 0) { %>
+        <section class="properties-grid">
+          <% properties.forEach((property) => { %>
+            <%- include('partials/property-card', { property }) %>
+          <% }) %>
+        </section>
+      <% } else { %>
+        <div class="empty-state">
+          <p>No properties available yet.</p>
+        </div>
+      <% } %>
+
     </main>
   </div>
+
+  <%- include('partials/confirm-modal') %>
+
+  <script>
+    document.querySelectorAll('.icon-btn-delete').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const propertyId = btn.dataset.id;
+        const propertyName = btn.dataset.name || 'this property';
+
+        window.openConfirmModal({
+          title: 'Delete Property',
+          message: `Are you sure you want to delete "${propertyName}"? This action cannot be undone.`,
+          confirmText: 'Delete',
+          onConfirm: async () => {
+            await axios.delete(`/api/v1/properties/${propertyId}`);
+            window.location.reload();
+          },
+        });
+      });
+    });
+  </script>
 </body>
 </html>

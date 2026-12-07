@@ -1,5 +1,9 @@
 const { USER_ROLES } = require('../constants');
-const { DeveloperService, getPropertyCountService } = require('../services');
+const {
+    DeveloperService,
+    getPropertyCountService,
+    getAllPropertiesService,
+} = require('../services');
 
 const developerService = new DeveloperService();
 
@@ -50,7 +54,7 @@ const renderHome = async (req, res, next) => {
     } catch (error) {
         next(error);
     }
-}; 
+};
 
 const renderLogin = (req, res) => {
     return res.render('login', { error: null });
@@ -104,7 +108,9 @@ const renderDocumentUpload = async (req, res, next) => {
 const renderProperties = async (req, res, next) => {
     try {
         if (await redirectToDeveloperStep(req, res)) return;
-        return res.render('properties', { user: req.user });
+        const developerId = isDeveloper(req.user) ? req.user.id : null;
+        const properties = await getAllPropertiesService(developerId);
+        return res.render('properties', { user: req.user, properties });
     } catch (error) {
         next(error);
     }
