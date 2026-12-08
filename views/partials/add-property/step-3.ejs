@@ -1,0 +1,100 @@
+<h2 class="step-card-title">Configuration Setup</h2>
+
+<div id="config-list" class="config-list"></div>
+
+<button type="button" id="add-config-btn" class="btn-add-more">
+  + Add Another Configuration
+</button>
+
+<template id="config-item-template">
+  <div class="config-block">
+    <div class="config-block-header">
+      <span class="config-block-title">Configuration #1</span>
+      <button type="button" class="btn-remove-config" hidden>Remove</button>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label class="form-label">Configuration Name</label>
+        <input
+          type="text"
+          data-field="configuration_name"
+          class="form-control"
+          placeholder="Enter Configuration Name"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Area (sq.ft)</label>
+        <input
+          type="number"
+          data-field="area_sqft"
+          class="form-control"
+          placeholder="Enter"
+          min="0"
+          step="any"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Total Units</label>
+        <input
+          type="number"
+          data-field="total_units"
+          class="form-control"
+          placeholder="Enter"
+          min="0"
+          step="1"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Available Units</label>
+        <input
+          type="number"
+          data-field="available_units"
+          class="form-control"
+          placeholder="Enter"
+          min="0"
+          step="1"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Price</label>
+        <input
+          type="number"
+          data-field="price"
+          class="form-control"
+          placeholder="Enter"
+          min="0"
+          step="any"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Floor Plan Upload</label>
+        <div class="dropzone">
+          <p class="dropzone-title">Drag &amp; drop OR click to browse</p>
+          <p class="dropzone-meta">Supported formats: PDF, JPG, PNG<br />Max size: 10 MB</p>
+          <div class="dropzone-selected" hidden>
+            <span class="dropzone-file"></span>
+            <button type="button" class="dropzone-remove">Remove</button>
+          </div>
+          <input
+            type="file"
+            data-field="floor_plan_file"
+            class="dropzone-input"
+            accept=".pdf,.jpg,.jpeg,.png"
+            hidden
+          />
+        </div>
+      </div>
+    </div>
+  </div>
+</template>
+
+<div class="step-actions">
+  <button type="button" class="btn-prev" data-prev="2">&larr; Back</button>
+  <button type="button" id="step-3-next" class="btn-next">Next &rarr;</button>
+</div>

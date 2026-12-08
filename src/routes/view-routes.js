@@ -15,6 +15,7 @@ router.get('/document-upload', AuthMiddlewares.requireViewAuth, ViewController.r
 
 router.get('/dashboard', AuthMiddlewares.requireViewAuth, ViewController.renderHome);
 router.get('/properties', AuthMiddlewares.requireViewAuth, ViewController.renderProperties);
+router.get('/add-property', AuthMiddlewares.requireViewAuth, ViewController.renderAddProperty);
 router.get('/properties/:id', AuthMiddlewares.requireViewAuth, ViewController.renderPropertyDetail);
 
 module.exports = router;

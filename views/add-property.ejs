@@ -1,0 +1,363 @@
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<link rel="stylesheet" href="/css/add-property.css" />
+
+<%
+  const steps = [
+    { num: 1, label: 'Basic Information' },
+    { num: 2, label: 'Property Details' },
+    { num: 3, label: 'Configuration Setup' },
+    { num: 4, label: 'Upload Media' },
+    { num: 5, label: 'Documents' },
+    { num: 6, label: 'Review & Submit' },
+  ];
+%>
+
+<header class="page-topbar">
+  <a href="/properties" class="back-header-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+    <span>Add Property</span>
+  </a>
+</header>
+
+<!-- 6-Step Progress Bar -->
+<nav class="stepper" aria-label="Add property steps">
+  <% steps.forEach((step, index) => { %>
+    <div class="stepper-item <%= step.num === 1 ? 'is-active' : '' %>" data-step-indicator="<%= step.num %>">
+      <div class="stepper-circle"><%= step.num %></div>
+      <span class="stepper-label"><%= step.label %></span>
+    </div>
+    <% if (index < steps.length - 1) { %>
+      <div class="stepper-line" data-step-line="<%= step.num %>"></div>
+    <% } %>
+  <% }) %>
+</nav>
+
+<div id="form-alert" class="form-alert" hidden></div>
+
+<section class="wizard-card">
+  <form id="add-property-form" novalidate>
+    <div class="wizard-step" data-step="1">
+      <%- include('partials/add-property/step-1', { options }) %>
+    </div>
+
+    <div class="wizard-step" data-step="2" hidden>
+      <%- include('partials/add-property/step-2', { options }) %>
+    </div>
+
+    <div class="wizard-step" data-step="3" hidden>
+      <%- include('partials/add-property/step-3') %>
+    </div>
+
+    <% steps.slice(3).forEach((step) => { %>
+      <div class="wizard-step" data-step="<%= step.num %>" hidden>
+        <h2 class="step-card-title"><%= step.label %></h2>
+        <p class="step-placeholder">Step <%= step.num %> will be added next.</p>
+        <div class="step-actions step-actions--between">
+          <button type="button" class="btn-prev" data-prev="<%= step.num - 1 %>">&larr; Back</button>
+          <% if (step.num < 6) { %>
+            <button type="button" class="btn-next" data-next="<%= step.num + 1 %>">Next &rarr;</button>
+          <% } %>
+        </div>
+      </div>
+    <% }) %>
+  </form>
+</section>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+  const form = document.getElementById('add-property-form');
+  const alertBox = document.getElementById('form-alert');
+  const stepPanels = document.querySelectorAll('.wizard-step');
+  const stepIndicators = document.querySelectorAll('[data-step-indicator]');
+  const stepLines = document.querySelectorAll('[data-step-line]');
+
+  const showError = (message) => {
+    if (!message) {
+      alertBox.hidden = true;
+      alertBox.textContent = '';
+      return;
+    }
+    alertBox.textContent = message;
+    alertBox.hidden = false;
+  };
+
+  const goToStep = (stepNumber) => {
+    showError('');
+    stepPanels.forEach((panel) => {
+      panel.hidden = Number(panel.dataset.step) !== stepNumber;
+    });
+
+    stepIndicators.forEach((item) => {
+      const num = Number(item.dataset.stepIndicator);
+      item.classList.toggle('is-active', num === stepNumber);
+      item.classList.toggle('is-done', num < stepNumber);
+    });
+
+    stepLines.forEach((line) => {
+      const num = Number(line.dataset.stepLine);
+      line.classList.toggle('is-done', num < stepNumber);
+    });
+  };
+
+  const validateFields = (fields) => {
+    for (const field of fields) {
+      const el = form.elements[field.name];
+      const value = (el?.value || '').trim();
+      if (!value) {
+        el?.focus();
+        return `${field.label} is required.`;
+      }
+      if (field.minLength && value.length < field.minLength) {
+        el?.focus();
+        return `${field.label} must be at least ${field.minLength} characters.`;
+      }
+      if (field.number) {
+        const num = Number(value);
+        if (!Number.isFinite(num)) {
+          el?.focus();
+          return `${field.label} must be a valid number.`;
+        }
+        if (field.integer && !Number.isInteger(num)) {
+          el?.focus();
+          return `${field.label} must be a whole number.`;
+        }
+        if (field.positive && num <= 0) {
+          el?.focus();
+          return `${field.label} must be greater than 0.`;
+        }
+        if (field.minVal !== undefined && num < field.minVal) {
+          el?.focus();
+          return `${field.label} must be at least ${field.minVal}.`;
+        }
+        if (field.maxVal !== undefined && num > field.maxVal) {
+          el?.focus();
+          return `${field.label} cannot exceed ${field.maxVal}.`;
+        }
+      }
+    }
+
+    return '';
+  };
+
+  const validateStep1 = () => validateFields([
+    { name: 'property_name', label: 'Property Name', minLength: 2 },
+    { name: 'property_type', label: 'Property Type' },
+    { name: 'listing_purpose', label: 'Listing Purpose' },
+    { name: 'listing_category', label: 'Listing Category' },
+    { name: 'property_status', label: 'Property Status' },
+    { name: 'city', label: 'City' },
+    { name: 'state', label: 'State' },
+    { name: 'country', label: 'Country' },
+    { name: 'locality', label: 'Locality / Area', minLength: 1 },
+    { name: 'postal_code', label: 'Pin / Postal code', minLength: 2 },
+    { name: 'address', label: 'Address', minLength: 3 },
+  ]);
+
+  const validateStep2 = () => validateFields([
+    { name: 'total_area', label: 'Total Area', number: true, positive: true },
+    { name: 'total_units', label: 'Total Units', number: true, integer: true, positive: true },
+    { name: 'num_towers', label: 'No. of Towers / Blocks', number: true, integer: true, minVal: 0 },
+    { name: 'num_floors', label: 'No. of Floors', number: true, integer: true, positive: true },
+    { name: 'starting_price', label: 'Starting Price', number: true, positive: true },
+    { name: 'year_built', label: 'Year Built', number: true, integer: true, minVal: 1800, maxVal: 2100 },
+    { name: 'builder_name', label: 'Developer / Builder Name', minLength: 2 },
+    { name: 'description', label: 'Property Description', minLength: 5 },
+    { name: 'amenities', label: 'Amenities' },
+  ]);
+
+  document.getElementById('step-1-next')?.addEventListener('click', () => {
+    const error = validateStep1();
+    if (error) return showError(error);
+    goToStep(2);
+  });
+
+  document.getElementById('step-2-next')?.addEventListener('click', () => {
+    const error = validateStep2();
+    if (error) return showError(error);
+    goToStep(3);
+  });
+
+  // Step 3: Dynamic configurations + floor plan dropzone
+  const configList = document.getElementById('config-list');
+  const configTemplate = document.getElementById('config-item-template');
+  const addConfigBtn = document.getElementById('add-config-btn');
+
+  const refreshConfigHeaders = () => {
+    const blocks = configList.querySelectorAll('.config-block');
+    blocks.forEach((block, index) => {
+      block.querySelector('.config-block-title').textContent = `Configuration #${index + 1}`;
+      block.querySelector('.btn-remove-config').hidden = blocks.length === 1;
+    });
+  };
+
+  const setupDropzone = (zone) => {
+    const input = zone.querySelector('.dropzone-input');
+    const selectedBox = zone.querySelector('.dropzone-selected');
+    const fileNameEl = zone.querySelector('.dropzone-file');
+    const removeBtn = zone.querySelector('.dropzone-remove');
+
+    const showFile = (file) => {
+      if (!file) {
+        input.value = '';
+        fileNameEl.textContent = '';
+        selectedBox.hidden = true;
+        return;
+      }
+      fileNameEl.textContent = file.name;
+      selectedBox.hidden = false;
+    };
+
+    zone.addEventListener('click', (e) => {
+      if (e.target === removeBtn) return;
+      input.click();
+    });
+
+    input.addEventListener('change', () => showFile(input.files[0]));
+
+    removeBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      showFile(null);
+    });
+
+    zone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      zone.classList.add('is-dragover');
+    });
+
+    zone.addEventListener('dragleave', () => zone.classList.remove('is-dragover'));
+
+    zone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      zone.classList.remove('is-dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        const dt = new DataTransfer();
+        dt.items.add(file);
+        input.files = dt.files;
+        showFile(file);
+      }
+    });
+  };
+
+  const addConfigBlock = () => {
+    const fragment = configTemplate.content.cloneNode(true);
+    const block = fragment.querySelector('.config-block');
+    setupDropzone(block.querySelector('.dropzone'));
+
+    block.querySelector('.btn-remove-config').addEventListener('click', () => {
+      block.remove();
+      refreshConfigHeaders();
+    });
+
+    configList.appendChild(block);
+    refreshConfigHeaders();
+  };
+
+  addConfigBlock();
+  addConfigBtn?.addEventListener('click', addConfigBlock);
+
+  const validateStep3 = () => {
+    const blocks = configList.querySelectorAll('.config-block');
+    for (let i = 0; i < blocks.length; i += 1) {
+      const block = blocks[i];
+      const nameEl = block.querySelector('[data-field="configuration_name"]');
+      const areaEl = block.querySelector('[data-field="area_sqft"]');
+      const totalEl = block.querySelector('[data-field="total_units"]');
+      const availEl = block.querySelector('[data-field="available_units"]');
+      const priceEl = block.querySelector('[data-field="price"]');
+      const fileEl = block.querySelector('[data-field="floor_plan_file"]');
+
+      const hasAnyValue =
+        nameEl.value.trim() ||
+        areaEl.value.trim() ||
+        totalEl.value.trim() ||
+        availEl.value.trim() ||
+        priceEl.value.trim() ||
+        fileEl.files.length > 0;
+
+      // Allow skipping Step 3 only when there is a single untouched config block
+      if (!hasAnyValue && blocks.length === 1) {
+        return '';
+      }
+
+      const prefix = blocks.length > 1 ? `Configuration #${i + 1}: ` : '';
+      if (!nameEl.value.trim()) {
+        nameEl.focus();
+        return `${prefix}Configuration Name is required.`;
+      }
+
+      const area = Number(areaEl.value || 0);
+      const total = Number(totalEl.value || 0);
+      const avail = Number(availEl.value || 0);
+      const price = Number(priceEl.value || 0);
+
+      if (area < 0) {
+        areaEl.focus();
+        return `${prefix}Area cannot be negative.`;
+      }
+      if (!Number.isInteger(total) || total < 0) {
+        totalEl.focus();
+        return `${prefix}Total Units must be a non-negative whole number.`;
+      }
+      if (!Number.isInteger(avail) || avail < 0) {
+        availEl.focus();
+        return `${prefix}Available Units must be a non-negative whole number.`;
+      }
+      if (avail > total) {
+        availEl.focus();
+        return `${prefix}Available Units cannot exceed Total Units.`;
+      }
+      if (price < 0) {
+        priceEl.focus();
+        return `${prefix}Price cannot be negative.`;
+      }
+    }
+
+    return '';
+  };
+
+  document.getElementById('step-3-next')?.addEventListener('click', () => {
+    const error = validateStep3();
+    if (error) return showError(error);
+    goToStep(4);
+  });
+
+  document.querySelectorAll('[data-prev]').forEach((btn) => {
+    btn.addEventListener('click', () => goToStep(Number(btn.dataset.prev)));
+  });
+
+  document.querySelectorAll('[data-next]').forEach((btn) => {
+    btn.addEventListener('click', () => goToStep(Number(btn.dataset.next)));
+  });
+
+  // Simple Leaflet map pin picker
+  const mapEl = document.getElementById('map-picker');
+  const latInput = document.getElementById('latitude');
+  const lngInput = document.getElementById('longitude');
+  const coordsLabel = document.getElementById('map-coords');
+
+  if (window.L && mapEl) {
+    mapEl.textContent = '';
+    const map = L.map(mapEl).setView([18.5204, 73.8567], 11);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap',
+    }).addTo(map);
+
+    let marker = null;
+    map.on('click', (e) => {
+      const lat = e.latlng.lat.toFixed(6);
+      const lng = e.latlng.lng.toFixed(6);
+      latInput.value = lat;
+      lngInput.value = lng;
+      coordsLabel.textContent = `Pinned: ${lat}, ${lng}`;
+
+      if (marker) {
+        marker.setLatLng(e.latlng);
+      } else {
+        marker = L.marker(e.latlng).addTo(map);
+      }
+    });
+  }
+</script>

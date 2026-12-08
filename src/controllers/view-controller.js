@@ -1,4 +1,14 @@
-const { USER_ROLES } = require('../constants');
+const {
+    USER_ROLES,
+    PROPERTY_TYPES,
+    PROPERTY_LISTING_PURPOSES,
+    PROPERTY_LISTING_CATEGORIES,
+    PROPERTY_STATUS,
+    CITY,
+    STATE,
+    COUNTRY,
+    AMENITIES,
+} = require('../constants');
 const {
     DeveloperService,
     getPropertyCountService,
@@ -153,6 +163,34 @@ const renderPropertyDetail = async (req, res, next) => {
     }
 };
 
+const renderAddProperty = async (req, res, next) => {
+    try {
+        if (!isDeveloper(req.user)) {
+            return res.redirect('/');
+        }
+        if (await redirectToDeveloperStep(req, res)) return;
+
+        return res.render('add-property', {
+            layout: 'layouts/app',
+            pageTitle: 'Real Estate - Add Property',
+            activePage: 'properties',
+            user: req.user,
+            options: {
+                propertyTypes: Object.values(PROPERTY_TYPES),
+                listingPurposes: Object.values(PROPERTY_LISTING_PURPOSES),
+                listingCategories: Object.values(PROPERTY_LISTING_CATEGORIES),
+                propertyStatuses: Object.values(PROPERTY_STATUS),
+                cities: Object.values(CITY),
+                states: Object.values(STATE),
+                countries: Object.values(COUNTRY),
+                amenities: Object.values(AMENITIES),
+            },
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     renderHome,
     renderLogin,
@@ -164,4 +202,5 @@ module.exports = {
     renderDocumentUpload,
     renderProperties,
     renderPropertyDetail,
+    renderAddProperty,
 };
