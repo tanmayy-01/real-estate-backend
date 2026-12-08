@@ -1,0 +1,35 @@
+<%
+  const docFields = [
+    { type: 'rera_certificate', label: 'RERA Certificate' },
+    { type: 'floor_plan', label: 'Floor Plan' },
+    { type: 'noc', label: 'Legal NOC' },
+    { type: 'ownership_deed', label: 'Ownership Proof' },
+    { type: 'other', label: 'Other (optional)' },
+  ];
+%>
+
+<h2 class="step-card-title">Document</h2>
+
+<div class="form-grid">
+  <% docFields.forEach((doc) => { %>
+    <div class="form-group">
+      <label class="form-label"><%= doc.label %></label>
+      <div class="dropzone doc-dropzone" data-doc-type="<%= doc.type %>">
+        <p class="dropzone-title">Drag &amp; drop OR click to browse</p>
+        <p class="dropzone-meta">Supported formats: PDF, JPG, PNG<br />Max size: 10 MB</p>
+        <input
+          type="file"
+          class="doc-input"
+          accept=".pdf,.jpg,.jpeg,.png"
+          hidden
+        />
+      </div>
+      <div class="doc-preview-box" data-doc-preview="<%= doc.type %>"></div>
+    </div>
+  <% }) %>
+</div>
+
+<div class="step-actions">
+  <button type="button" class="btn-prev" data-prev="4">&larr; Back</button>
+  <button type="button" id="step-5-next" class="btn-next">Next &rarr;</button>
+</div>

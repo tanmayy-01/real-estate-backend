@@ -50,7 +50,15 @@
       <%- include('partials/add-property/step-3') %>
     </div>
 
-    <% steps.slice(3).forEach((step) => { %>
+    <div class="wizard-step" data-step="4" hidden>
+      <%- include('partials/add-property/step-4') %>
+    </div>
+
+    <div class="wizard-step" data-step="5" hidden>
+      <%- include('partials/add-property/step-5') %>
+    </div>
+
+    <% steps.slice(5).forEach((step) => { %>
       <div class="wizard-step" data-step="<%= step.num %>" hidden>
         <h2 class="step-card-title"><%= step.label %></h2>
         <p class="step-placeholder">Step <%= step.num %> will be added next.</p>
@@ -194,32 +202,61 @@
 
   const setupDropzone = (zone) => {
     const input = zone.querySelector('.dropzone-input');
-    const selectedBox = zone.querySelector('.dropzone-selected');
-    const fileNameEl = zone.querySelector('.dropzone-file');
-    const removeBtn = zone.querySelector('.dropzone-remove');
+    const previewGrid = zone.parentElement.querySelector('.floor-plan-preview');
 
     const showFile = (file) => {
+      previewGrid.innerHTML = '';
       if (!file) {
         input.value = '';
-        fileNameEl.textContent = '';
-        selectedBox.hidden = true;
         return;
       }
-      fileNameEl.textContent = file.name;
-      selectedBox.hidden = false;
+
+      const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+      if (!allowedTypes.includes(file.type)) {
+        input.value = '';
+        return showError('Floor plan must be a PDF, JPG, or PNG file.');
+      }
+      if (file.size > 10 * 1024 * 1024) {
+        input.value = '';
+        return showError(`"${file.name}" exceeds the 10 MB limit.`);
+      }
+
+      showError('');
+      const thumb = document.createElement('div');
+      thumb.className = 'media-thumb';
+
+      if (file.type.startsWith('image/')) {
+        const img = document.createElement('img');
+        const url = URL.createObjectURL(file);
+        img.src = url;
+        img.alt = file.name;
+        img.onload = () => URL.revokeObjectURL(url);
+        thumb.appendChild(img);
+      } else {
+        const pdfTile = document.createElement('div');
+        pdfTile.className = 'media-pdf-tile';
+        pdfTile.innerHTML = `<span class="media-pdf-badge">PDF</span><span class="media-pdf-name"></span>`;
+        pdfTile.querySelector('.media-pdf-name').textContent = file.name;
+        thumb.appendChild(pdfTile);
+      }
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'media-remove-btn';
+      removeBtn.title = 'Remove file';
+      removeBtn.textContent = '\u00D7';
+      removeBtn.addEventListener('click', () => showFile(null));
+
+      thumb.appendChild(removeBtn);
+      previewGrid.appendChild(thumb);
     };
 
-    zone.addEventListener('click', (e) => {
-      if (e.target === removeBtn) return;
+    zone.addEventListener('click', () => {
+      input.value = '';
       input.click();
     });
 
     input.addEventListener('change', () => showFile(input.files[0]));
-
-    removeBtn.addEventListener('click', (e) => {
-      e.stopPropagation();
-      showFile(null);
-    });
 
     zone.addEventListener('dragover', (e) => {
       e.preventDefault();
@@ -322,6 +359,216 @@
     const error = validateStep3();
     if (error) return showError(error);
     goToStep(4);
+  });
+
+  // Step 4: Property images, videos, and 360 tour previews
+  const step4Media = {
+    image: [],
+    video: [],
+    tour_360: [],
+  };
+
+  const renderMediaPreviews = (type) => {
+    const grid = document.querySelector(`[data-preview-for="${type}"]`);
+    if (!grid) return;
+    grid.innerHTML = '';
+
+    step4Media[type].forEach((file, index) => {
+      const thumb = document.createElement('div');
+      thumb.className = 'media-thumb';
+
+      if (type === 'image') {
+        const img = document.createElement('img');
+        const url = URL.createObjectURL(file);
+        img.src = url;
+        img.alt = file.name;
+        img.onload = () => URL.revokeObjectURL(url);
+        thumb.appendChild(img);
+      } else {
+        const video = document.createElement('video');
+        const url = URL.createObjectURL(file);
+        video.src = url;
+        video.muted = true;
+        video.onloadeddata = () => URL.revokeObjectURL(url);
+        thumb.appendChild(video);
+
+        const playIcon = document.createElement('span');
+        playIcon.className = 'media-play-badge';
+        playIcon.textContent = '\u25B6';
+        thumb.appendChild(playIcon);
+      }
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'media-remove-btn';
+      removeBtn.title = 'Remove file';
+      removeBtn.textContent = '\u00D7';
+      removeBtn.addEventListener('click', () => {
+        step4Media[type].splice(index, 1);
+        renderMediaPreviews(type);
+      });
+
+      thumb.appendChild(removeBtn);
+      grid.appendChild(thumb);
+    });
+  };
+
+  const addMediaFiles = (type, files, maxMb) => {
+    showError('');
+    const maxBytes = maxMb * 1024 * 1024;
+    const allowedImageTypes = ['image/jpeg', 'image/png'];
+
+    for (const file of files) {
+      if (type === 'image' && !allowedImageTypes.includes(file.type)) {
+        showError('Property images must be JPG or PNG files.');
+        continue;
+      }
+      if (type !== 'image' && file.type !== 'video/mp4') {
+        showError('Videos and 360° tours must be MP4 files.');
+        continue;
+      }
+      if (file.size > maxBytes) {
+        showError(`"${file.name}" exceeds the ${maxMb} MB limit.`);
+        continue;
+      }
+      step4Media[type].push(file);
+    }
+
+    renderMediaPreviews(type);
+  };
+
+  document.querySelectorAll('.media-dropzone').forEach((zone) => {
+    const type = zone.dataset.mediaType;
+    const maxMb = Number(zone.dataset.maxMb || 10);
+    const input = zone.querySelector('.media-input');
+
+    zone.addEventListener('click', () => {
+      input.value = '';
+      input.click();
+    });
+
+    input.addEventListener('change', () => {
+      if (input.files.length > 0) addMediaFiles(type, input.files, maxMb);
+    });
+
+    zone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      zone.classList.add('is-dragover');
+    });
+
+    zone.addEventListener('dragleave', () => zone.classList.remove('is-dragover'));
+
+    zone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      zone.classList.remove('is-dragover');
+      if (e.dataTransfer.files.length > 0) addMediaFiles(type, e.dataTransfer.files, maxMb);
+    });
+  });
+
+  document.getElementById('step-4-next')?.addEventListener('click', () => {
+    goToStep(5);
+  });
+
+  // Step 5: Property documents (RERA, Floor Plan, Legal NOC, Ownership Proof, Other)
+  const step5Docs = {};
+
+  const formatFileSize = (bytes) => {
+    if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(2)} mb`;
+    return `${Math.max(1, Math.round(bytes / 1024))} kb`;
+  };
+
+  const renderDocPreview = (docType) => {
+    const box = document.querySelector(`[data-doc-preview="${docType}"]`);
+    if (!box) return;
+    box.innerHTML = '';
+
+    const file = step5Docs[docType];
+    if (!file) return;
+
+    const card = document.createElement('div');
+    card.className = 'doc-file-card';
+
+    const thumb = document.createElement('div');
+    thumb.className = 'doc-file-thumb';
+    if (file.type.startsWith('image/')) {
+      const img = document.createElement('img');
+      const url = URL.createObjectURL(file);
+      img.src = url;
+      img.alt = file.name;
+      img.onload = () => URL.revokeObjectURL(url);
+      thumb.appendChild(img);
+    } else {
+      thumb.innerHTML = '<span class="media-pdf-badge">PDF</span>';
+    }
+
+    const info = document.createElement('div');
+    info.className = 'doc-file-info';
+    const nameEl = document.createElement('div');
+    nameEl.className = 'doc-file-name';
+    nameEl.textContent = file.name;
+    const sizeEl = document.createElement('div');
+    sizeEl.className = 'doc-file-size';
+    sizeEl.textContent = `Size: ${formatFileSize(file.size)}`;
+    info.append(nameEl, sizeEl);
+
+    const removeBtn = document.createElement('button');
+    removeBtn.type = 'button';
+    removeBtn.className = 'doc-file-remove';
+    removeBtn.title = 'Remove file';
+    removeBtn.textContent = '\u00D7';
+    removeBtn.addEventListener('click', () => {
+      delete step5Docs[docType];
+      renderDocPreview(docType);
+    });
+
+    card.append(thumb, info, removeBtn);
+    box.appendChild(card);
+  };
+
+  const setDocFile = (docType, file) => {
+    if (!file) return;
+    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+    if (!allowedTypes.includes(file.type)) {
+      return showError('Documents must be PDF, JPG, or PNG files.');
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      return showError(`"${file.name}" exceeds the 10 MB limit.`);
+    }
+
+    showError('');
+    step5Docs[docType] = file;
+    renderDocPreview(docType);
+  };
+
+  document.querySelectorAll('.doc-dropzone').forEach((zone) => {
+    const docType = zone.dataset.docType;
+    const input = zone.querySelector('.doc-input');
+
+    zone.addEventListener('click', () => {
+      input.value = '';
+      input.click();
+    });
+
+    input.addEventListener('change', () => {
+      if (input.files[0]) setDocFile(docType, input.files[0]);
+    });
+
+    zone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      zone.classList.add('is-dragover');
+    });
+
+    zone.addEventListener('dragleave', () => zone.classList.remove('is-dragover'));
+
+    zone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      zone.classList.remove('is-dragover');
+      if (e.dataTransfer.files[0]) setDocFile(docType, e.dataTransfer.files[0]);
+    });
+  });
+
+  document.getElementById('step-5-next')?.addEventListener('click', () => {
+    goToStep(6);
   });
 
   document.querySelectorAll('[data-prev]').forEach((btn) => {
