@@ -7,7 +7,7 @@ const {
     updatePropertyController,
     deletePropertyController,
 } = require('../../controllers');
-const { AuthMiddlewares, validateRequest } = require('../../middlewares');
+const { AuthMiddlewares, validateRequest, uploadPropertyFiles } = require('../../middlewares');
 const { createPropertySchema, updatePropertySchema } = require('../../validators');
 
 const router = express.Router();
@@ -18,7 +18,7 @@ router.use(
 );
 
 router.get('/', getAllPropertiesController);
-router.post('/', validateRequest(createPropertySchema), createPropertyController);
+router.post('/', uploadPropertyFiles, validateRequest(createPropertySchema), createPropertyController);
 router.get('/:id', getPropertyByIdController);
 router.patch('/:id', validateRequest(updatePropertySchema), updatePropertyController);
 router.delete('/:id', deletePropertyController);

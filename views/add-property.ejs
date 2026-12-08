@@ -58,18 +58,9 @@
       <%- include('partials/add-property/step-5') %>
     </div>
 
-    <% steps.slice(5).forEach((step) => { %>
-      <div class="wizard-step" data-step="<%= step.num %>" hidden>
-        <h2 class="step-card-title"><%= step.label %></h2>
-        <p class="step-placeholder">Step <%= step.num %> will be added next.</p>
-        <div class="step-actions step-actions--between">
-          <button type="button" class="btn-prev" data-prev="<%= step.num - 1 %>">&larr; Back</button>
-          <% if (step.num < 6) { %>
-            <button type="button" class="btn-next" data-next="<%= step.num + 1 %>">Next &rarr;</button>
-          <% } %>
-        </div>
-      </div>
-    <% }) %>
+    <div class="wizard-step" data-step="6" hidden>
+      <%- include('partials/add-property/step-6') %>
+    </div>
   </form>
 </section>
 
@@ -567,8 +558,268 @@
     });
   });
 
+  const formatLabel = (val) =>
+    String(val || '')
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+  const collectConfigurations = () => {
+    const configs = [];
+    const blocks = configList.querySelectorAll('.config-block');
+    blocks.forEach((block) => {
+      const name = block.querySelector('[data-field="configuration_name"]').value.trim();
+      const areaVal = block.querySelector('[data-field="area_sqft"]').value.trim();
+      const totalVal = block.querySelector('[data-field="total_units"]').value.trim();
+      const availVal = block.querySelector('[data-field="available_units"]').value.trim();
+      const priceVal = block.querySelector('[data-field="price"]').value.trim();
+      const file = block.querySelector('[data-field="floor_plan_file"]').files[0] || null;
+
+      if (!name && !areaVal && !totalVal && !availVal && !priceVal && !file) {
+        return;
+      }
+
+      configs.push({
+        configuration_name: name,
+        area_sqft: Number(areaVal || 0),
+        total_units: Number(totalVal || 0),
+        available_units: Number(availVal || 0),
+        price: Number(priceVal || 0),
+        file,
+      });
+    });
+    return configs;
+  };
+
+  const renderReviewGrid = (containerId, rows) => {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = '';
+
+    rows.forEach(([label, value]) => {
+      const item = document.createElement('div');
+      item.className = 'review-item';
+      const labelEl = document.createElement('span');
+      labelEl.className = 'review-label';
+      labelEl.textContent = label;
+      const valueEl = document.createElement('span');
+      valueEl.className = 'review-value';
+      valueEl.textContent = value || '-';
+      item.append(labelEl, valueEl);
+      container.appendChild(item);
+    });
+  };
+
+  const populateReview = () => {
+    const val = (name) => (form.elements[name]?.value || '').trim();
+    const lat = val('latitude');
+    const lng = val('longitude');
+
+    renderReviewGrid('review-basic-grid', [
+      ['Property Name', val('property_name')],
+      ['Property Type', formatLabel(val('property_type'))],
+      ['Listing Purpose', formatLabel(val('listing_purpose'))],
+      ['Listing Category', val('listing_category') === 'single' ? 'Single Property' : formatLabel(val('listing_category'))],
+      ['Property Status', formatLabel(val('property_status'))],
+      ['Country', formatLabel(val('country'))],
+      ['State', formatLabel(val('state'))],
+      ['City', formatLabel(val('city'))],
+      ['Locality / Area', val('locality')],
+      ['Pin / Postal Code', val('postal_code')],
+      ['Address', val('address')],
+      ['Pin Location on Map', lat && lng ? `${lat}, ${lng}` : 'Not pinned'],
+    ]);
+
+    renderReviewGrid('review-details-grid', [
+      ['Total Area', `${Number(val('total_area') || 0).toLocaleString('en-IN')} sq.ft.`],
+      ['Total Units', val('total_units')],
+      ['No. of Towers / Blocks', val('num_towers')],
+      ['No. of Floors', val('num_floors')],
+      ['Starting Price', `\u20B9${Number(val('starting_price') || 0).toLocaleString('en-IN')}`],
+      ['Year Built', val('year_built')],
+      ['Developer / Builder Name', val('builder_name')],
+      ['Property Description', val('description')],
+      ['Amenities', formatLabel(val('amenities'))],
+    ]);
+
+    const configs = collectConfigurations();
+    const configsBox = document.getElementById('review-configs');
+    configsBox.innerHTML = '';
+    if (configs.length === 0) {
+      configsBox.innerHTML = '<p class="muted-text">No configurations added.</p>';
+    } else {
+      configs.forEach((cfg) => {
+        const row = document.createElement('div');
+        row.className = 'review-config-item';
+        const line = document.createElement('div');
+        line.className = 'review-config-summary';
+        line.textContent = `${cfg.configuration_name} \u2022 ${cfg.area_sqft} sq.ft \u2022 Total Unit - ${cfg.total_units} \u2022 Available - ${cfg.available_units} \u2022 \u20B9${cfg.price.toLocaleString('en-IN')}`;
+        row.appendChild(line);
+
+        if (cfg.file) {
+          const fileRow = document.createElement('div');
+          fileRow.className = 'review-config-file';
+          fileRow.textContent = `Floor Plan: ${cfg.file.name}`;
+          row.appendChild(fileRow);
+        }
+        configsBox.appendChild(row);
+      });
+    }
+
+    const mediaBox = document.getElementById('review-media');
+    mediaBox.innerHTML = '';
+    const allMedia = [
+      ...step4Media.image.map((file) => ({ type: 'image', file })),
+      ...step4Media.video.map((file) => ({ type: 'video', file })),
+      ...step4Media.tour_360.map((file) => ({ type: 'tour_360', file })),
+    ];
+    if (allMedia.length === 0) {
+      mediaBox.innerHTML = '<p class="muted-text">No media uploaded.</p>';
+    } else {
+      allMedia.forEach(({ type, file }) => {
+        const thumb = document.createElement('div');
+        thumb.className = 'media-thumb';
+        if (type === 'image') {
+          const img = document.createElement('img');
+          const url = URL.createObjectURL(file);
+          img.src = url;
+          img.alt = file.name;
+          img.onload = () => URL.revokeObjectURL(url);
+          thumb.appendChild(img);
+        } else {
+          const video = document.createElement('video');
+          const url = URL.createObjectURL(file);
+          video.src = url;
+          video.muted = true;
+          video.onloadeddata = () => URL.revokeObjectURL(url);
+          thumb.appendChild(video);
+          const badge = document.createElement('span');
+          badge.className = 'media-play-badge';
+          badge.textContent = '\u25B6';
+          thumb.appendChild(badge);
+        }
+        mediaBox.appendChild(thumb);
+      });
+    }
+
+    const docsBox = document.getElementById('review-docs');
+    docsBox.innerHTML = '';
+    const docEntries = Object.entries(step5Docs);
+    if (docEntries.length === 0) {
+      docsBox.innerHTML = '<p class="muted-text">No documents uploaded.</p>';
+    } else {
+      docEntries.forEach(([docType, file]) => {
+        const card = document.createElement('div');
+        card.className = 'doc-file-card';
+        const thumb = document.createElement('div');
+        thumb.className = 'doc-file-thumb';
+        if (file.type.startsWith('image/')) {
+          const img = document.createElement('img');
+          const url = URL.createObjectURL(file);
+          img.src = url;
+          img.alt = file.name;
+          img.onload = () => URL.revokeObjectURL(url);
+          thumb.appendChild(img);
+        } else {
+          thumb.innerHTML = '<span class="media-pdf-badge">PDF</span>';
+        }
+        const info = document.createElement('div');
+        info.className = 'doc-file-info';
+        const nameEl = document.createElement('div');
+        nameEl.className = 'doc-file-name';
+        nameEl.textContent = file.name;
+        const typeEl = document.createElement('div');
+        typeEl.className = 'doc-file-size';
+        typeEl.textContent = formatLabel(docType);
+        info.append(nameEl, typeEl);
+        card.append(thumb, info);
+        docsBox.appendChild(card);
+      });
+    }
+  };
+
   document.getElementById('step-5-next')?.addEventListener('click', () => {
+    populateReview();
     goToStep(6);
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showError('');
+
+    const step1Error = validateStep1();
+    if (step1Error) {
+      goToStep(1);
+      return showError(step1Error);
+    }
+    const step2Error = validateStep2();
+    if (step2Error) {
+      goToStep(2);
+      return showError(step2Error);
+    }
+    const step3Error = validateStep3();
+    if (step3Error) {
+      goToStep(3);
+      return showError(step3Error);
+    }
+
+    const submitBtn = document.getElementById('submit-property-btn');
+    submitBtn.disabled = true;
+    submitBtn.textContent = 'Submitting...';
+
+    try {
+      const val = (name) => (form.elements[name]?.value || '').trim();
+      const configsWithFiles = collectConfigurations();
+
+      const payload = {
+        property_name: val('property_name'),
+        property_type: val('property_type'),
+        listing_purpose: val('listing_purpose'),
+        listing_category: val('listing_category'),
+        property_status: val('property_status'),
+        city: val('city'),
+        state: val('state'),
+        country: val('country'),
+        locality: val('locality'),
+        postal_code: val('postal_code'),
+        address: val('address'),
+        latitude: val('latitude') || null,
+        longitude: val('longitude') || null,
+        total_area: val('total_area'),
+        total_units: val('total_units'),
+        num_towers: val('num_towers'),
+        num_floors: val('num_floors'),
+        starting_price: val('starting_price'),
+        year_built: val('year_built'),
+        builder_name: val('builder_name'),
+        description: val('description'),
+        amenities: val('amenities'),
+        configurations: configsWithFiles.map(({ file, ...cfg }) => cfg),
+      };
+
+      const formData = new FormData();
+      formData.append('payload', JSON.stringify(payload));
+
+      configsWithFiles.forEach((cfg, idx) => {
+        if (cfg.file) formData.append(`floor_plan_${idx}`, cfg.file);
+      });
+
+      step4Media.image.forEach((file) => formData.append('media_image', file));
+      step4Media.video.forEach((file) => formData.append('media_video', file));
+      step4Media.tour_360.forEach((file) => formData.append('media_tour_360', file));
+
+      Object.entries(step5Docs).forEach(([docType, file]) => {
+        formData.append(`doc_${docType}`, file);
+      });
+
+      await axios.post('/api/v1/properties', formData);
+      window.location.href = '/properties';
+    } catch (err) {
+      const data = err.response?.data;
+      const msg = data?.error?.[0] || data?.message || 'Unable to create property.';
+      showError(msg);
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'Submit \u2192';
+    }
   });
 
   document.querySelectorAll('[data-prev]').forEach((btn) => {
