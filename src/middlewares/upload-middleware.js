@@ -129,9 +129,13 @@ const uploadPropertyFiles = (req, res, next) => {
             return next(new AppError('Invalid property payload format', STATUS_CODES.BAD_REQUEST));
         }
 
-        const configurations = Array.isArray(payload.configurations) ? payload.configurations : [];
-        const media = Array.isArray(payload.media) ? payload.media : [];
-        const documents = Array.isArray(payload.documents) ? payload.documents : [];
+        const hasConfigs = Array.isArray(payload.configurations);
+        const hasMedia = Array.isArray(payload.media);
+        const hasDocs = Array.isArray(payload.documents);
+
+        const configurations = hasConfigs ? payload.configurations : [];
+        const media = hasMedia ? payload.media : [];
+        const documents = hasDocs ? payload.documents : [];
         const validDocTypes = new Set(Object.values(PROPERTY_DOCUMENT_TYPES));
 
         const mediaTypeByField = {
@@ -140,6 +144,10 @@ const uploadPropertyFiles = (req, res, next) => {
             media_tour_360: PROPERTY_MEDIA_TYPES.TOUR_360,
         };
 
+        let uploadedConfigFile = false;
+        let uploadedMediaFile = false;
+        let uploadedDocFile = false;
+
         for (const file of req.files || []) {
             const fileUrl = `/uploads/properties/${file.filename}`;
 
@@ -147,6 +155,7 @@ const uploadPropertyFiles = (req, res, next) => {
                 const idx = Number(file.fieldname.replace('floor_plan_', ''));
                 if (Number.isInteger(idx) && configurations[idx]) {
                     configurations[idx].floor_plan_url = fileUrl;
+                    uploadedConfigFile = true;
                 }
             } else if (mediaTypeByField[file.fieldname]) {
                 media.push({
@@ -154,6 +163,7 @@ const uploadPropertyFiles = (req, res, next) => {
                     file_url: fileUrl,
                     display_order: media.length,
                 });
+                uploadedMediaFile = true;
             } else if (file.fieldname.startsWith('doc_')) {
                 const docType = file.fieldname.replace('doc_', '');
                 if (validDocTypes.has(docType)) {
@@ -161,15 +171,16 @@ const uploadPropertyFiles = (req, res, next) => {
                         document_type: docType,
                         file_url: fileUrl,
                     });
+                    uploadedDocFile = true;
                 }
             }
         }
 
         req.body = {
             ...payload,
-            configurations,
-            media,
-            documents,
+            ...(hasConfigs || uploadedConfigFile ? { configurations } : {}),
+            ...(hasMedia || uploadedMediaFile ? { media } : {}),
+            ...(hasDocs || uploadedDocFile ? { documents } : {}),
         };
 
         next();

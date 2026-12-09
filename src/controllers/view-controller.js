@@ -163,6 +163,17 @@ const renderPropertyDetail = async (req, res, next) => {
     }
 };
 
+const getPropertyFormOptions = () => ({
+    propertyTypes: Object.values(PROPERTY_TYPES),
+    listingPurposes: Object.values(PROPERTY_LISTING_PURPOSES),
+    listingCategories: Object.values(PROPERTY_LISTING_CATEGORIES),
+    propertyStatuses: Object.values(PROPERTY_STATUS),
+    cities: Object.values(CITY),
+    states: Object.values(STATE),
+    countries: Object.values(COUNTRY),
+    amenities: Object.values(AMENITIES),
+});
+
 const renderAddProperty = async (req, res, next) => {
     try {
         if (!isDeveloper(req.user)) {
@@ -175,18 +186,38 @@ const renderAddProperty = async (req, res, next) => {
             pageTitle: 'Real Estate - Add Property',
             activePage: 'properties',
             user: req.user,
-            options: {
-                propertyTypes: Object.values(PROPERTY_TYPES),
-                listingPurposes: Object.values(PROPERTY_LISTING_PURPOSES),
-                listingCategories: Object.values(PROPERTY_LISTING_CATEGORIES),
-                propertyStatuses: Object.values(PROPERTY_STATUS),
-                cities: Object.values(CITY),
-                states: Object.values(STATE),
-                countries: Object.values(COUNTRY),
-                amenities: Object.values(AMENITIES),
-            },
+            property: null,
+            options: getPropertyFormOptions(),
         });
     } catch (error) {
+        next(error);
+    }
+};
+
+const renderEditProperty = async (req, res, next) => {
+    try {
+        if (!isDeveloper(req.user)) {
+            return res.redirect('/');
+        }
+        if (await redirectToDeveloperStep(req, res)) return;
+
+        const property = await getPropertyByIdService(req.params.id);
+        if (property.developer_id !== req.user.id) {
+            return res.redirect('/properties');
+        }
+
+        return res.render('add-property', {
+            layout: 'layouts/app',
+            pageTitle: `Edit ${property.property_name}`,
+            activePage: 'properties',
+            user: req.user,
+            property: property.toJSON ? property.toJSON() : property,
+            options: getPropertyFormOptions(),
+        });
+    } catch (error) {
+        if (error?.statusCode === 400 || error?.statusCode === 404) {
+            return res.redirect('/properties');
+        }
         next(error);
     }
 };
@@ -203,4 +234,5 @@ module.exports = {
     renderProperties,
     renderPropertyDetail,
     renderAddProperty,
+    renderEditProperty,
 };

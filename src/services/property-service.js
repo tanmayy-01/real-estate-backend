@@ -14,8 +14,11 @@ const {
   updatePropertyConfigRepository,
   deletePropertyConfigRepository,
   createBulkPropertyConfigRepository,
+  deletePropertyConfigsByPropertyIdRepository,
   createBulkPropertyMediaRepository,
-  createBulkPropertyDocsRepository
+  deletePropertyMediaByPropertyIdRepository,
+  createBulkPropertyDocsRepository,
+  deletePropertyDocsByPropertyIdRepository
 } = require("../repositories");
 const { Op } = require("sequelize");
 const { sequelize } = require("../models");
@@ -115,9 +118,73 @@ const getPropertyByIdService = async (id) => {
   });
 };
 
+const syncPropertyChildren = async (
+  items,
+  propertyId,
+  deleteByPropertyIdFn,
+  bulkCreateFn,
+  mapItem,
+  transaction
+) => {
+  if (items === undefined) return;
+  await deleteByPropertyIdFn(propertyId, { transaction });
+  if (items.length > 0) {
+    await bulkCreateFn(
+      items.map((item, index) => mapItem(item, propertyId, index)),
+      { transaction }
+    );
+  }
+};
+
 const updatePropertyService = async (id, developerId, data) => {
   const propertyId = await getOwnedProperty(id, developerId);
-  return await updatePropertyRepository(propertyId, data);
+  const { configurations, media, documents, ...propertyData } = data;
+
+  return await sequelize.transaction(async (transaction) => {
+    if (Object.keys(propertyData).length > 0) {
+      await updatePropertyRepository(propertyId, propertyData, { transaction });
+    }
+
+    await syncPropertyChildren(
+      configurations,
+      propertyId,
+      deletePropertyConfigsByPropertyIdRepository,
+      createBulkPropertyConfigRepository,
+      (c, pid) => ({ ...c, property_id: pid }),
+      transaction
+    );
+
+    await syncPropertyChildren(
+      media,
+      propertyId,
+      deletePropertyMediaByPropertyIdRepository,
+      createBulkPropertyMediaRepository,
+      (m, pid, idx) => ({
+        ...m,
+        display_order: m.display_order ?? idx,
+        property_id: pid,
+      }),
+      transaction
+    );
+
+    await syncPropertyChildren(
+      documents,
+      propertyId,
+      deletePropertyDocsByPropertyIdRepository,
+      createBulkPropertyDocsRepository,
+      (d, pid) => ({
+        ...d,
+        property_id: pid,
+        verification_status: STATUS.PENDING,
+      }),
+      transaction
+    );
+
+    return await getPropertyByIdRepository(propertyId, {
+      include: ['configurations', 'media', 'documents'],
+      transaction,
+    });
+  });
 };
 
 const deletePropertyService = async (id, developerId) => {

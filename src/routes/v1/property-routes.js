@@ -20,7 +20,7 @@ router.use(
 router.get('/', getAllPropertiesController);
 router.post('/', uploadPropertyFiles, validateRequest(createPropertySchema), createPropertyController);
 router.get('/:id', getPropertyByIdController);
-router.patch('/:id', validateRequest(updatePropertySchema), updatePropertyController);
+router.patch('/:id', uploadPropertyFiles, validateRequest(updatePropertySchema), updatePropertyController);
 router.delete('/:id', deletePropertyController);
 
 module.exports = router;

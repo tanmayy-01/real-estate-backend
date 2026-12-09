@@ -9,7 +9,7 @@ const getAllPropertiesRepository = (options = {}) => crud.getAll(options);
 
 const getPropertyByIdRepository = (id, options = {}) => crud.get(id, options);
 
-const updatePropertyRepository = (id, data) => crud.update(id, data);
+const updatePropertyRepository = (id, data, options = {}) => crud.update(id, data, options);
 
 const deletePropertyRepository = (id) => crud.destroy(id);
 

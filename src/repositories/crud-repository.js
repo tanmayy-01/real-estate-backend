@@ -57,6 +57,10 @@ class CrudRepository {
         return await this.model.update(data, options);
     }
 
+    async destroyWhere(options = {}) {
+        return await this.model.destroy(options);
+    }
+
     async update(id, data, options = {}) {
         await this.get(id, options);
         await this.updateWhere(data, {

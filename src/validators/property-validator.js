@@ -81,6 +81,11 @@ const createPropertySchema = basePropertySchema.extend({
 
 const updatePropertySchema = basePropertySchema
     .partial()
+    .extend({
+        configurations: z.array(configItemSchema).optional(),
+        media: z.array(mediaItemSchema).optional(),
+        documents: z.array(documentItemSchema).optional(),
+    })
     .refine((data) => Object.keys(data).length > 0, {
         message: 'At least one field is required to update',
     });

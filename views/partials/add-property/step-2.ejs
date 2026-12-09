@@ -3,6 +3,7 @@
     String(val)
       .replace(/_/g, ' ')
       .replace(/\b\w/g, (ch) => ch.toUpperCase());
+  const p = typeof property !== 'undefined' && property ? property : {};
 %>
 
 <h2 class="step-card-title">Property Details</h2>
@@ -18,6 +19,7 @@
       placeholder="Enter Total Area"
       min="0.01"
       step="any"
+      value="<%= p.total_area ?? '' %>"
       required
     />
   </div>
@@ -32,6 +34,7 @@
       placeholder="Enter"
       min="1"
       step="1"
+      value="<%= p.total_units ?? '' %>"
       required
     />
   </div>
@@ -46,6 +49,7 @@
       placeholder="Enter"
       min="0"
       step="1"
+      value="<%= p.num_towers ?? '' %>"
       required
     />
   </div>
@@ -60,6 +64,7 @@
       placeholder="Enter"
       min="1"
       step="1"
+      value="<%= p.num_floors ?? '' %>"
       required
     />
   </div>
@@ -74,6 +79,7 @@
       placeholder="Enter"
       min="0.01"
       step="any"
+      value="<%= p.starting_price ?? '' %>"
       required
     />
   </div>
@@ -89,6 +95,7 @@
       min="1800"
       max="2100"
       step="1"
+      value="<%= p.year_built ?? '' %>"
       required
     />
   </div>
@@ -101,6 +108,7 @@
       name="builder_name"
       class="form-control"
       placeholder="Enter"
+      value="<%= p.builder_name || '' %>"
       required
     />
 
@@ -108,7 +116,9 @@
     <select id="amenities" name="amenities" class="form-control" required>
       <option value="">Select</option>
       <% options.amenities.forEach((item) => { %>
-        <option value="<%= item %>"><%= formatOption(item) %></option>
+        <option value="<%= item %>" <%= p.amenities === item ? 'selected' : '' %>>
+          <%= formatOption(item) %>
+        </option>
       <% }) %>
     </select>
   </div>
@@ -121,7 +131,7 @@
       class="form-control form-textarea form-textarea--tall"
       placeholder="Enter"
       required
-    ></textarea>
+    ><%= p.description || '' %></textarea>
   </div>
 </div>
 

@@ -27,5 +27,7 @@
 
 <div class="step-actions">
   <button type="button" class="btn-prev" data-prev="5">&larr; Back</button>
-  <button type="submit" id="submit-property-btn" class="btn-next">Submit &rarr;</button>
+  <button type="submit" id="submit-property-btn" class="btn-next">
+    <%= typeof isEdit !== 'undefined' && isEdit ? 'Update' : 'Submit' %> &rarr;
+  </button>
 </div>

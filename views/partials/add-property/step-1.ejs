@@ -1,127 +1,159 @@
-<% const formatOption=(val)=>
-  String(val)
-  .replace(/_/g, ' ')
-  .replace(/\b\w/g, (ch) => ch.toUpperCase());
-  %>
+<%
+  const formatOption = (val) =>
+    String(val)
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+  const p = typeof property !== 'undefined' && property ? property : {};
+%>
 
-  <h2 class="step-card-title">Basic information</h2>
+<h2 class="step-card-title">Basic information</h2>
 
-  <div class="form-grid">
-    <div class="form-group">
-      <label for="property_name" class="form-label">Property Name</label>
-      <input type="text" id="property_name" name="property_name" class="form-control" placeholder="Enter Property Name"
-        required />
-    </div>
-
-    <div class="form-group">
-      <label for="property_type" class="form-label">Property Type</label>
-      <select id="property_type" name="property_type" class="form-control" required>
-        <option value="">Select</option>
-        <% options.propertyTypes.forEach((item)=> { %>
-          <option value="<%= item %>">
-            <%= formatOption(item) %>
-          </option>
-          <% }) %>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="listing_purpose" class="form-label">Listing Purpose</label>
-      <select id="listing_purpose" name="listing_purpose" class="form-control" required>
-        <option value="">Select</option>
-        <% options.listingPurposes.forEach((item)=> { %>
-          <option value="<%= item %>">
-            <%= formatOption(item) %>
-          </option>
-          <% }) %>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="listing_category" class="form-label">Listing Category</label>
-      <select id="listing_category" name="listing_category" class="form-control" required>
-        <option value="">Select</option>
-        <% options.listingCategories.forEach((item)=> { %>
-          <option value="<%= item %>">
-            <%= formatOption(item) %>
-          </option>
-          <% }) %>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="property_status" class="form-label">Property Status</label>
-      <select id="property_status" name="property_status" class="form-control" required>
-        <option value="">Select</option>
-        <% options.propertyStatuses.forEach((item)=> { %>
-          <option value="<%= item %>">
-            <%= formatOption(item) %>
-          </option>
-          <% }) %>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="city" class="form-label">City</label>
-      <select id="city" name="city" class="form-control" required>
-        <option value="">Select</option>
-        <% options.cities.forEach((item)=> { %>
-          <option value="<%= item %>">
-            <%= formatOption(item) %>
-          </option>
-          <% }) %>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="state" class="form-label">State</label>
-      <select id="state" name="state" class="form-control" required>
-        <option value="">Select</option>
-        <% options.states.forEach((item)=> { %>
-          <option value="<%= item %>">
-            <%= formatOption(item) %>
-          </option>
-          <% }) %>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="country" class="form-label">Country</label>
-      <select id="country" name="country" class="form-control" required>
-        <option value="">Select</option>
-        <% options.countries.forEach((item)=> { %>
-          <option value="<%= item %>">
-            <%= formatOption(item) %>
-          </option>
-          <% }) %>
-      </select>
-    </div>
-
-    <div class="form-group">
-      <label for="locality" class="form-label">Locality / Area</label>
-      <input type="text" id="locality" name="locality" class="form-control" placeholder="Enter" required />
-    </div>
-
-    <div class="form-group">
-      <label for="postal_code" class="form-label">Pin / Postal code</label>
-      <input type="text" id="postal_code" name="postal_code" class="form-control" placeholder="Enter" required />
-    </div>
-
-    <div class="form-group">
-      <label for="address" class="form-label">Address</label>
-      <textarea id="address" name="address" class="form-control form-textarea" placeholder="Enter Full Address"
-        required></textarea>
-    </div>
-
-    <div class="form-group">
-      <label class="form-label">Pin Location on Map</label>
-      <div id="map-picker" class="map-picker">Click map to pin location</div>
-      <input type="hidden" id="latitude" name="latitude" />
-      <input type="hidden" id="longitude" name="longitude" />
-      <small id="map-coords" class="map-coords">Optional: click on the map to set coordinates</small>
-    </div>
+<div class="form-grid">
+  <div class="form-group">
+    <label for="property_name" class="form-label">Property Name</label>
+    <input
+      type="text"
+      id="property_name"
+      name="property_name"
+      class="form-control"
+      placeholder="Enter Property Name"
+      value="<%= p.property_name || '' %>"
+      required
+    />
   </div>
 
-  <div class="step-actions">
-    <button type="button" id="step-1-next" class="btn-next">Next &rarr;</button>
+  <div class="form-group">
+    <label for="property_type" class="form-label">Property Type</label>
+    <select id="property_type" name="property_type" class="form-control" required>
+      <option value="">Select</option>
+      <% options.propertyTypes.forEach((item) => { %>
+        <option value="<%= item %>" <%= p.property_type === item ? 'selected' : '' %>>
+          <%= formatOption(item) %>
+        </option>
+      <% }) %>
+    </select>
   </div>
+
+  <div class="form-group">
+    <label for="listing_purpose" class="form-label">Listing Purpose</label>
+    <select id="listing_purpose" name="listing_purpose" class="form-control" required>
+      <option value="">Select</option>
+      <% options.listingPurposes.forEach((item) => { %>
+        <option value="<%= item %>" <%= p.listing_purpose === item ? 'selected' : '' %>>
+          <%= formatOption(item) %>
+        </option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="listing_category" class="form-label">Listing Category</label>
+    <select id="listing_category" name="listing_category" class="form-control" required>
+      <option value="">Select</option>
+      <% options.listingCategories.forEach((item) => { %>
+        <option value="<%= item %>" <%= p.listing_category === item ? 'selected' : '' %>>
+          <%= formatOption(item) %>
+        </option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="property_status" class="form-label">Property Status</label>
+    <select id="property_status" name="property_status" class="form-control" required>
+      <option value="">Select</option>
+      <% options.propertyStatuses.forEach((item) => { %>
+        <option value="<%= item %>" <%= p.property_status === item ? 'selected' : '' %>>
+          <%= formatOption(item) %>
+        </option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="city" class="form-label">City</label>
+    <select id="city" name="city" class="form-control" required>
+      <option value="">Select</option>
+      <% options.cities.forEach((item) => { %>
+        <option value="<%= item %>" <%= p.city === item ? 'selected' : '' %>>
+          <%= formatOption(item) %>
+        </option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="state" class="form-label">State</label>
+    <select id="state" name="state" class="form-control" required>
+      <option value="">Select</option>
+      <% options.states.forEach((item) => { %>
+        <option value="<%= item %>" <%= p.state === item ? 'selected' : '' %>>
+          <%= formatOption(item) %>
+        </option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="country" class="form-label">Country</label>
+    <select id="country" name="country" class="form-control" required>
+      <option value="">Select</option>
+      <% options.countries.forEach((item) => { %>
+        <option value="<%= item %>" <%= p.country === item ? 'selected' : '' %>>
+          <%= formatOption(item) %>
+        </option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="locality" class="form-label">Locality / Area</label>
+    <input
+      type="text"
+      id="locality"
+      name="locality"
+      class="form-control"
+      placeholder="Enter"
+      value="<%= p.locality || '' %>"
+      required
+    />
+  </div>
+
+  <div class="form-group">
+    <label for="postal_code" class="form-label">Pin / Postal code</label>
+    <input
+      type="text"
+      id="postal_code"
+      name="postal_code"
+      class="form-control"
+      placeholder="Enter"
+      value="<%= p.postal_code || '' %>"
+      required
+    />
+  </div>
+
+  <div class="form-group">
+    <label for="address" class="form-label">Address</label>
+    <textarea
+      id="address"
+      name="address"
+      class="form-control form-textarea"
+      placeholder="Enter Full Address"
+      required
+    ><%= p.address || '' %></textarea>
+  </div>
+
+  <div class="form-group">
+    <label class="form-label">Pin Location on Map</label>
+    <div id="map-picker" class="map-picker">Click map to pin location</div>
+    <input type="hidden" id="latitude" name="latitude" value="<%= p.latitude || '' %>" />
+    <input type="hidden" id="longitude" name="longitude" value="<%= p.longitude || '' %>" />
+    <small id="map-coords" class="map-coords">
+      <%= p.latitude && p.longitude ? `Pinned: ${p.latitude}, ${p.longitude}` : 'Optional: click on the map to set coordinates' %>
+    </small>
+  </div>
+</div>
+
+<div class="step-actions">
+  <button type="button" id="step-1-next" class="btn-next">Next &rarr;</button>
+</div>

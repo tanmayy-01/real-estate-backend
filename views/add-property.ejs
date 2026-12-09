@@ -2,6 +2,9 @@
 <link rel="stylesheet" href="/css/add-property.css" />
 
 <%
+  const existingProperty = typeof property !== 'undefined' && property ? property : null;
+  const isEdit = Boolean(existingProperty);
+  const backUrl = isEdit ? `/properties/${existingProperty.id}` : '/properties';
   const steps = [
     { num: 1, label: 'Basic Information' },
     { num: 2, label: 'Property Details' },
@@ -13,11 +16,11 @@
 %>
 
 <header class="page-topbar">
-  <a href="/properties" class="back-header-link">
+  <a href="<%= backUrl %>" class="back-header-link">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
       <polyline points="15 18 9 12 15 6"></polyline>
     </svg>
-    <span>Add Property</span>
+    <span><%= isEdit ? 'Edit Property' : 'Add Property' %></span>
   </a>
 </header>
 
@@ -37,13 +40,13 @@
 <div id="form-alert" class="form-alert" hidden></div>
 
 <section class="wizard-card">
-  <form id="add-property-form" novalidate>
+  <form id="add-property-form" data-property="<%= existingProperty ? JSON.stringify(existingProperty) : '' %>" novalidate>
     <div class="wizard-step" data-step="1">
-      <%- include('partials/add-property/step-1', { options }) %>
+      <%- include('partials/add-property/step-1', { options, property: existingProperty }) %>
     </div>
 
     <div class="wizard-step" data-step="2" hidden>
-      <%- include('partials/add-property/step-2', { options }) %>
+      <%- include('partials/add-property/step-2', { options, property: existingProperty }) %>
     </div>
 
     <div class="wizard-step" data-step="3" hidden>
@@ -59,7 +62,7 @@
     </div>
 
     <div class="wizard-step" data-step="6" hidden>
-      <%- include('partials/add-property/step-6') %>
+      <%- include('partials/add-property/step-6', { isEdit }) %>
     </div>
   </form>
 </section>
@@ -67,6 +70,8 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
   const form = document.getElementById('add-property-form');
+  const initialProperty = form?.dataset.property ? JSON.parse(form.dataset.property) : null;
+  const isEditMode = Boolean(initialProperty);
   const alertBox = document.getElementById('form-alert');
   const stepPanels = document.querySelectorAll('.wizard-step');
   const stepIndicators = document.querySelectorAll('[data-step-indicator]');
@@ -191,14 +196,57 @@
     });
   };
 
-  const setupDropzone = (zone) => {
+  const setupDropzone = (zone, initialUrl = '') => {
     const input = zone.querySelector('.dropzone-input');
+    const block = zone.closest('.config-block');
     const previewGrid = zone.parentElement.querySelector('.floor-plan-preview');
+
+    const renderUrlPreview = (url, label) => {
+      previewGrid.innerHTML = '';
+      if (!url) return;
+
+      const thumb = document.createElement('div');
+      thumb.className = 'media-thumb';
+      const isPdf = /\.pdf($|\?)/i.test(url);
+
+      if (isPdf) {
+        const pdfTile = document.createElement('div');
+        pdfTile.className = 'media-pdf-tile';
+        pdfTile.innerHTML = '<span class="media-pdf-badge">PDF</span><span class="media-pdf-name"></span>';
+        pdfTile.querySelector('.media-pdf-name').textContent = label || 'Floor Plan';
+        thumb.appendChild(pdfTile);
+      } else {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = label || 'Floor Plan';
+        thumb.appendChild(img);
+      }
+
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'media-remove-btn';
+      removeBtn.title = 'Remove file';
+      removeBtn.textContent = '\u00D7';
+      removeBtn.addEventListener('click', () => {
+        block.dataset.existingUrl = '';
+        input.value = '';
+        previewGrid.innerHTML = '';
+      });
+
+      thumb.appendChild(removeBtn);
+      previewGrid.appendChild(thumb);
+    };
+
+    if (initialUrl) {
+      block.dataset.existingUrl = initialUrl;
+      renderUrlPreview(initialUrl, initialUrl.split('/').pop());
+    }
 
     const showFile = (file) => {
       previewGrid.innerHTML = '';
       if (!file) {
         input.value = '';
+        block.dataset.existingUrl = '';
         return;
       }
 
@@ -213,6 +261,7 @@
       }
 
       showError('');
+      block.dataset.existingUrl = '';
       const thumb = document.createElement('div');
       thumb.className = 'media-thumb';
 
@@ -269,10 +318,19 @@
     });
   };
 
-  const addConfigBlock = () => {
+  const addConfigBlock = (existing = null) => {
     const fragment = configTemplate.content.cloneNode(true);
     const block = fragment.querySelector('.config-block');
-    setupDropzone(block.querySelector('.dropzone'));
+
+    if (existing) {
+      block.querySelector('[data-field="configuration_name"]').value = existing.configuration_name || '';
+      block.querySelector('[data-field="area_sqft"]').value = existing.area_sqft ?? '';
+      block.querySelector('[data-field="total_units"]').value = existing.total_units ?? '';
+      block.querySelector('[data-field="available_units"]').value = existing.available_units ?? '';
+      block.querySelector('[data-field="price"]').value = existing.price ?? '';
+    }
+
+    setupDropzone(block.querySelector('.dropzone'), existing?.floor_plan_url || '');
 
     block.querySelector('.btn-remove-config').addEventListener('click', () => {
       block.remove();
@@ -283,8 +341,12 @@
     refreshConfigHeaders();
   };
 
-  addConfigBlock();
-  addConfigBtn?.addEventListener('click', addConfigBlock);
+  if (initialProperty?.configurations?.length > 0) {
+    initialProperty.configurations.forEach((cfg) => addConfigBlock(cfg));
+  } else {
+    addConfigBlock();
+  }
+  addConfigBtn?.addEventListener('click', () => addConfigBlock());
 
   const validateStep3 = () => {
     const blocks = configList.querySelectorAll('.config-block');
@@ -303,7 +365,8 @@
         totalEl.value.trim() ||
         availEl.value.trim() ||
         priceEl.value.trim() ||
-        fileEl.files.length > 0;
+        fileEl.files.length > 0 ||
+        Boolean(block.dataset.existingUrl);
 
       // Allow skipping Step 3 only when there is a single untouched config block
       if (!hasAnyValue && blocks.length === 1) {
@@ -352,11 +415,49 @@
     goToStep(4);
   });
 
-  // Step 4: Property images, videos, and 360 tour previews
+  // Step 4: Property images, videos, and 360 tour previews (supports saved URLs + new files)
   const step4Media = {
     image: [],
     video: [],
     tour_360: [],
+  };
+
+  const createMediaThumb = (type, item, onRemove = null) => {
+    const thumb = document.createElement('div');
+    thumb.className = 'media-thumb';
+    const srcUrl = item.kind === 'existing' ? item.file_url : URL.createObjectURL(item.file);
+    const altText = item.kind === 'existing' ? item.file_url.split('/').pop() : item.file.name;
+
+    if (type === 'image') {
+      const img = document.createElement('img');
+      img.src = srcUrl;
+      img.alt = altText;
+      if (item.kind === 'file') img.onload = () => URL.revokeObjectURL(srcUrl);
+      thumb.appendChild(img);
+    } else {
+      const video = document.createElement('video');
+      video.src = srcUrl;
+      video.muted = true;
+      if (item.kind === 'file') video.onloadeddata = () => URL.revokeObjectURL(srcUrl);
+      thumb.appendChild(video);
+
+      const playIcon = document.createElement('span');
+      playIcon.className = 'media-play-badge';
+      playIcon.textContent = '\u25B6';
+      thumb.appendChild(playIcon);
+    }
+
+    if (onRemove) {
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'media-remove-btn';
+      removeBtn.title = 'Remove file';
+      removeBtn.textContent = '\u00D7';
+      removeBtn.addEventListener('click', onRemove);
+      thumb.appendChild(removeBtn);
+    }
+
+    return thumb;
   };
 
   const renderMediaPreviews = (type) => {
@@ -364,45 +465,23 @@
     if (!grid) return;
     grid.innerHTML = '';
 
-    step4Media[type].forEach((file, index) => {
-      const thumb = document.createElement('div');
-      thumb.className = 'media-thumb';
-
-      if (type === 'image') {
-        const img = document.createElement('img');
-        const url = URL.createObjectURL(file);
-        img.src = url;
-        img.alt = file.name;
-        img.onload = () => URL.revokeObjectURL(url);
-        thumb.appendChild(img);
-      } else {
-        const video = document.createElement('video');
-        const url = URL.createObjectURL(file);
-        video.src = url;
-        video.muted = true;
-        video.onloadeddata = () => URL.revokeObjectURL(url);
-        thumb.appendChild(video);
-
-        const playIcon = document.createElement('span');
-        playIcon.className = 'media-play-badge';
-        playIcon.textContent = '\u25B6';
-        thumb.appendChild(playIcon);
-      }
-
-      const removeBtn = document.createElement('button');
-      removeBtn.type = 'button';
-      removeBtn.className = 'media-remove-btn';
-      removeBtn.title = 'Remove file';
-      removeBtn.textContent = '\u00D7';
-      removeBtn.addEventListener('click', () => {
+    step4Media[type].forEach((item, index) => {
+      const thumb = createMediaThumb(type, item, () => {
         step4Media[type].splice(index, 1);
         renderMediaPreviews(type);
       });
-
-      thumb.appendChild(removeBtn);
       grid.appendChild(thumb);
     });
   };
+
+  if (Array.isArray(initialProperty?.media)) {
+    initialProperty.media.forEach((m) => {
+      if (step4Media[m.media_type] && m.file_url) {
+        step4Media[m.media_type].push({ kind: 'existing', file_url: m.file_url });
+      }
+    });
+    Object.keys(step4Media).forEach((type) => renderMediaPreviews(type));
+  }
 
   const addMediaFiles = (type, files, maxMb) => {
     showError('');
@@ -422,7 +501,7 @@
         showError(`"${file.name}" exceeds the ${maxMb} MB limit.`);
         continue;
       }
-      step4Media[type].push(file);
+      step4Media[type].push({ kind: 'file', file });
     }
 
     renderMediaPreviews(type);
@@ -468,25 +547,22 @@
     return `${Math.max(1, Math.round(bytes / 1024))} kb`;
   };
 
-  const renderDocPreview = (docType) => {
-    const box = document.querySelector(`[data-doc-preview="${docType}"]`);
-    if (!box) return;
-    box.innerHTML = '';
-
-    const file = step5Docs[docType];
-    if (!file) return;
-
+  const createDocCard = (docType, entry, subtitle, onRemove = null) => {
     const card = document.createElement('div');
     card.className = 'doc-file-card';
 
     const thumb = document.createElement('div');
     thumb.className = 'doc-file-thumb';
-    if (file.type.startsWith('image/')) {
+    const isImage = entry.kind === 'existing'
+      ? /\.(png|jpe?g|webp)($|\?)/i.test(entry.file_url)
+      : entry.file.type.startsWith('image/');
+
+    if (isImage) {
       const img = document.createElement('img');
-      const url = URL.createObjectURL(file);
-      img.src = url;
-      img.alt = file.name;
-      img.onload = () => URL.revokeObjectURL(url);
+      const srcUrl = entry.kind === 'existing' ? entry.file_url : URL.createObjectURL(entry.file);
+      img.src = srcUrl;
+      img.alt = entry.kind === 'existing' ? docType : entry.file.name;
+      if (entry.kind === 'file') img.onload = () => URL.revokeObjectURL(srcUrl);
       thumb.appendChild(img);
     } else {
       thumb.innerHTML = '<span class="media-pdf-badge">PDF</span>';
@@ -496,23 +572,41 @@
     info.className = 'doc-file-info';
     const nameEl = document.createElement('div');
     nameEl.className = 'doc-file-name';
-    nameEl.textContent = file.name;
-    const sizeEl = document.createElement('div');
-    sizeEl.className = 'doc-file-size';
-    sizeEl.textContent = `Size: ${formatFileSize(file.size)}`;
-    info.append(nameEl, sizeEl);
+    nameEl.textContent = entry.kind === 'existing' ? entry.file_url.split('/').pop() : entry.file.name;
+    const subEl = document.createElement('div');
+    subEl.className = 'doc-file-size';
+    subEl.textContent = subtitle;
+    info.append(nameEl, subEl);
+    card.append(thumb, info);
 
-    const removeBtn = document.createElement('button');
-    removeBtn.type = 'button';
-    removeBtn.className = 'doc-file-remove';
-    removeBtn.title = 'Remove file';
-    removeBtn.textContent = '\u00D7';
-    removeBtn.addEventListener('click', () => {
+    if (onRemove) {
+      const removeBtn = document.createElement('button');
+      removeBtn.type = 'button';
+      removeBtn.className = 'doc-file-remove';
+      removeBtn.title = 'Remove file';
+      removeBtn.textContent = '\u00D7';
+      removeBtn.addEventListener('click', onRemove);
+      card.appendChild(removeBtn);
+    }
+
+    return card;
+  };
+
+  const renderDocPreview = (docType) => {
+    const box = document.querySelector(`[data-doc-preview="${docType}"]`);
+    if (!box) return;
+    box.innerHTML = '';
+
+    const entry = step5Docs[docType];
+    if (!entry) return;
+
+    const subtitle = entry.kind === 'existing'
+      ? 'Saved document'
+      : `Size: ${formatFileSize(entry.file.size)}`;
+    const card = createDocCard(docType, entry, subtitle, () => {
       delete step5Docs[docType];
       renderDocPreview(docType);
     });
-
-    card.append(thumb, info, removeBtn);
     box.appendChild(card);
   };
 
@@ -527,9 +621,18 @@
     }
 
     showError('');
-    step5Docs[docType] = file;
+    step5Docs[docType] = { kind: 'file', file };
     renderDocPreview(docType);
   };
+
+  if (Array.isArray(initialProperty?.documents)) {
+    initialProperty.documents.forEach((doc) => {
+      if (doc.document_type && doc.file_url) {
+        step5Docs[doc.document_type] = { kind: 'existing', file_url: doc.file_url };
+        renderDocPreview(doc.document_type);
+      }
+    });
+  }
 
   document.querySelectorAll('.doc-dropzone').forEach((zone) => {
     const docType = zone.dataset.docType;
@@ -573,8 +676,9 @@
       const availVal = block.querySelector('[data-field="available_units"]').value.trim();
       const priceVal = block.querySelector('[data-field="price"]').value.trim();
       const file = block.querySelector('[data-field="floor_plan_file"]').files[0] || null;
+      const existingUrl = block.dataset.existingUrl || '';
 
-      if (!name && !areaVal && !totalVal && !availVal && !priceVal && !file) {
+      if (!name && !areaVal && !totalVal && !availVal && !priceVal && !file && !existingUrl) {
         return;
       }
 
@@ -584,6 +688,7 @@
         total_units: Number(totalVal || 0),
         available_units: Number(availVal || 0),
         price: Number(priceVal || 0),
+        floor_plan_url: file ? null : (existingUrl || null),
         file,
       });
     });
@@ -655,10 +760,11 @@
         line.textContent = `${cfg.configuration_name} \u2022 ${cfg.area_sqft} sq.ft \u2022 Total Unit - ${cfg.total_units} \u2022 Available - ${cfg.available_units} \u2022 \u20B9${cfg.price.toLocaleString('en-IN')}`;
         row.appendChild(line);
 
-        if (cfg.file) {
+        if (cfg.file || cfg.floor_plan_url) {
           const fileRow = document.createElement('div');
           fileRow.className = 'review-config-file';
-          fileRow.textContent = `Floor Plan: ${cfg.file.name}`;
+          const fileName = cfg.file ? cfg.file.name : cfg.floor_plan_url.split('/').pop();
+          fileRow.textContent = `Floor Plan: ${fileName}`;
           row.appendChild(fileRow);
         }
         configsBox.appendChild(row);
@@ -668,36 +774,15 @@
     const mediaBox = document.getElementById('review-media');
     mediaBox.innerHTML = '';
     const allMedia = [
-      ...step4Media.image.map((file) => ({ type: 'image', file })),
-      ...step4Media.video.map((file) => ({ type: 'video', file })),
-      ...step4Media.tour_360.map((file) => ({ type: 'tour_360', file })),
+      ...step4Media.image.map((item) => ({ type: 'image', item })),
+      ...step4Media.video.map((item) => ({ type: 'video', item })),
+      ...step4Media.tour_360.map((item) => ({ type: 'tour_360', item })),
     ];
     if (allMedia.length === 0) {
       mediaBox.innerHTML = '<p class="muted-text">No media uploaded.</p>';
     } else {
-      allMedia.forEach(({ type, file }) => {
-        const thumb = document.createElement('div');
-        thumb.className = 'media-thumb';
-        if (type === 'image') {
-          const img = document.createElement('img');
-          const url = URL.createObjectURL(file);
-          img.src = url;
-          img.alt = file.name;
-          img.onload = () => URL.revokeObjectURL(url);
-          thumb.appendChild(img);
-        } else {
-          const video = document.createElement('video');
-          const url = URL.createObjectURL(file);
-          video.src = url;
-          video.muted = true;
-          video.onloadeddata = () => URL.revokeObjectURL(url);
-          thumb.appendChild(video);
-          const badge = document.createElement('span');
-          badge.className = 'media-play-badge';
-          badge.textContent = '\u25B6';
-          thumb.appendChild(badge);
-        }
-        mediaBox.appendChild(thumb);
+      allMedia.forEach(({ type, item }) => {
+        mediaBox.appendChild(createMediaThumb(type, item));
       });
     }
 
@@ -707,32 +792,8 @@
     if (docEntries.length === 0) {
       docsBox.innerHTML = '<p class="muted-text">No documents uploaded.</p>';
     } else {
-      docEntries.forEach(([docType, file]) => {
-        const card = document.createElement('div');
-        card.className = 'doc-file-card';
-        const thumb = document.createElement('div');
-        thumb.className = 'doc-file-thumb';
-        if (file.type.startsWith('image/')) {
-          const img = document.createElement('img');
-          const url = URL.createObjectURL(file);
-          img.src = url;
-          img.alt = file.name;
-          img.onload = () => URL.revokeObjectURL(url);
-          thumb.appendChild(img);
-        } else {
-          thumb.innerHTML = '<span class="media-pdf-badge">PDF</span>';
-        }
-        const info = document.createElement('div');
-        info.className = 'doc-file-info';
-        const nameEl = document.createElement('div');
-        nameEl.className = 'doc-file-name';
-        nameEl.textContent = file.name;
-        const typeEl = document.createElement('div');
-        typeEl.className = 'doc-file-size';
-        typeEl.textContent = formatLabel(docType);
-        info.append(nameEl, typeEl);
-        card.append(thumb, info);
-        docsBox.appendChild(card);
+      docEntries.forEach(([docType, entry]) => {
+        docsBox.appendChild(createDocCard(docType, entry, formatLabel(docType)));
       });
     }
   };
@@ -764,11 +825,35 @@
 
     const submitBtn = document.getElementById('submit-property-btn');
     submitBtn.disabled = true;
-    submitBtn.textContent = 'Submitting...';
+    submitBtn.textContent = isEditMode ? 'Updating...' : 'Submitting...';
 
     try {
       const val = (name) => (form.elements[name]?.value || '').trim();
       const configsWithFiles = collectConfigurations();
+
+      const keptMedia = [];
+      let order = 0;
+      Object.entries(step4Media).forEach(([mediaType, items]) => {
+        items.forEach((item) => {
+          if (item.kind === 'existing') {
+            keptMedia.push({
+              media_type: mediaType,
+              file_url: item.file_url,
+              display_order: order++,
+            });
+          }
+        });
+      });
+
+      const keptDocs = [];
+      Object.entries(step5Docs).forEach(([docType, entry]) => {
+        if (entry.kind === 'existing') {
+          keptDocs.push({
+            document_type: docType,
+            file_url: entry.file_url,
+          });
+        }
+      });
 
       const payload = {
         property_name: val('property_name'),
@@ -794,6 +879,8 @@
         description: val('description'),
         amenities: val('amenities'),
         configurations: configsWithFiles.map(({ file, ...cfg }) => cfg),
+        media: keptMedia,
+        documents: keptDocs,
       };
 
       const formData = new FormData();
@@ -803,22 +890,33 @@
         if (cfg.file) formData.append(`floor_plan_${idx}`, cfg.file);
       });
 
-      step4Media.image.forEach((file) => formData.append('media_image', file));
-      step4Media.video.forEach((file) => formData.append('media_video', file));
-      step4Media.tour_360.forEach((file) => formData.append('media_tour_360', file));
-
-      Object.entries(step5Docs).forEach(([docType, file]) => {
-        formData.append(`doc_${docType}`, file);
+      step4Media.image.forEach((item) => {
+        if (item.kind === 'file') formData.append('media_image', item.file);
+      });
+      step4Media.video.forEach((item) => {
+        if (item.kind === 'file') formData.append('media_video', item.file);
+      });
+      step4Media.tour_360.forEach((item) => {
+        if (item.kind === 'file') formData.append('media_tour_360', item.file);
       });
 
-      await axios.post('/api/v1/properties', formData);
-      window.location.href = '/properties';
+      Object.entries(step5Docs).forEach(([docType, entry]) => {
+        if (entry.kind === 'file') formData.append(`doc_${docType}`, entry.file);
+      });
+
+      if (isEditMode) {
+        await axios.patch(`/api/v1/properties/${initialProperty.id}`, formData);
+        window.location.href = `/properties/${initialProperty.id}`;
+      } else {
+        await axios.post('/api/v1/properties', formData);
+        window.location.href = '/properties';
+      }
     } catch (err) {
       const data = err.response?.data;
-      const msg = data?.error?.[0] || data?.message || 'Unable to create property.';
+      const msg = data?.error?.[0] || data?.message || (isEditMode ? 'Unable to update property.' : 'Unable to create property.');
       showError(msg);
       submitBtn.disabled = false;
-      submitBtn.textContent = 'Submit \u2192';
+      submitBtn.textContent = `${isEditMode ? 'Update' : 'Submit'} \u2192`;
     }
   });
 
@@ -838,12 +936,15 @@
 
   if (window.L && mapEl) {
     mapEl.textContent = '';
-    const map = L.map(mapEl).setView([18.5204, 73.8567], 11);
+    const initLat = Number(latInput.value);
+    const initLng = Number(lngInput.value);
+    const hasCoords = Boolean(latInput.value && lngInput.value && Number.isFinite(initLat) && Number.isFinite(initLng));
+    const map = L.map(mapEl).setView(hasCoords ? [initLat, initLng] : [18.5204, 73.8567], hasCoords ? 14 : 11);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap',
     }).addTo(map);
 
-    let marker = null;
+    let marker = hasCoords ? L.marker([initLat, initLng]).addTo(map) : null;
     map.on('click', (e) => {
       const lat = e.latlng.lat.toFixed(6);
       const lng = e.latlng.lng.toFixed(6);
