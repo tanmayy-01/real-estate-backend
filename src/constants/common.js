@@ -198,6 +198,16 @@ const OTP_PURPOSES = Object.freeze({
   EMAIL_VERIFICATION: 'email_verification',
 });
 
+const STAFF_ROLES = Object.freeze({
+  MANAGER: 'manager',
+  AGENT: 'agent', 
+});
+
+const STAFF_STATUS = Object.freeze({
+  ACTIVE: 'active',
+  DISABLED: 'disabled',
+})
+
 module.exports = {
     USER_ROLES,
     COUNTRY_CODES,
@@ -215,5 +225,7 @@ module.exports = {
     AMENITIES,
     PROPERTY_MEDIA_TYPES,
     PROPERTY_DOCUMENT_TYPES,
-    OTP_PURPOSES
+    OTP_PURPOSES,
+    STAFF_ROLES,
+    STAFF_STATUS
 }
