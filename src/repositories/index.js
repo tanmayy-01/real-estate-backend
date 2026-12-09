@@ -10,4 +10,5 @@ module.exports = {
     ...require('./property-config-repository'),
     ...require('./property-media-repository'),
     ...require('./property-docs-repository'),
+    ...require('./staff-repository'),
 };

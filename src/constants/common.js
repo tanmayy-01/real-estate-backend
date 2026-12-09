@@ -208,6 +208,14 @@ const STAFF_STATUS = Object.freeze({
   DISABLED: 'disabled',
 })
 
+const STAFF_ACCESS_PERMISSIONS = Object.freeze({
+  MANAGE_PROPERTIES: 'manage_properties',
+  MANAGE_LEADS_CRM: 'manage_leads_crm',
+  MANAGE_PAYMENT_TRACKING: 'manage_payment_tracking',
+  MANAGE_MARKETING: 'manage_marketing',
+  MANAGE_FACILITY: 'manage_facility',
+});
+
 module.exports = {
     USER_ROLES,
     COUNTRY_CODES,
@@ -227,5 +235,6 @@ module.exports = {
     PROPERTY_DOCUMENT_TYPES,
     OTP_PURPOSES,
     STAFF_ROLES,
-    STAFF_STATUS
+    STAFF_STATUS,
+    STAFF_ACCESS_PERMISSIONS
 }

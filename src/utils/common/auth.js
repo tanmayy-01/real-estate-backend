@@ -28,10 +28,21 @@ const generateOtp = (digits = 6) => {
     return String(crypto.randomInt(min, max));
 };
 
+function generatePassword() {
+  const array = new Uint32Array(1);
+  crypto.getRandomValues(array);
+  
+  // Generates a random number between 10000000 and 99999999
+  const password = 10000000 + (array[0] % 90000000);
+  
+  return password.toString();
+}
+
 module.exports = {
     hashPassword,
     comparePassword,
     generateToken,
     verifyToken,
-    generateOtp
+    generateOtp,
+    generatePassword,
 };

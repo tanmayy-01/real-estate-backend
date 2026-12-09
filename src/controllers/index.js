@@ -4,4 +4,5 @@ module.exports = {
     DeveloperController: require('./developer-controller'),
     ViewController: require('./view-controller'),
     ...require('./property-controller'),
+    ...require('./staff-controller')
 };
