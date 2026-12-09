@@ -2,7 +2,7 @@
 const {
   Model
 } = require('sequelize');
-const { STAFF_ROLES, STAFF_STATUS } = require('../constants');
+const { USER_ROLES, STAFF_STATUS } = require('../constants');
 module.exports = (sequelize, DataTypes) => {
   class DeveloperStaff extends Model {
     /**
@@ -41,7 +41,7 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: false
     },
     staff_role: {
-      type: DataTypes.ENUM(...Object.values(STAFF_ROLES)),
+      type: DataTypes.ENUM(...Object.values(USER_ROLES)),
       allowNull: false
     },
     can_manage_properties: {

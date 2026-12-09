@@ -1,6 +1,6 @@
 'use strict';
 /** @type {import('sequelize-cli').Migration} */
-const { STAFF_ROLES, STAFF_STATUS } = require('../constants');
+const { USER_ROLES, STAFF_STATUS } = require('../constants');
 module.exports = {
   async up(queryInterface, Sequelize) {
     await queryInterface.createTable('developer_staff', {
@@ -26,7 +26,7 @@ module.exports = {
         onDelete: 'CASCADE'
       },
       staff_role: {
-        type: Sequelize.ENUM(...Object.values(STAFF_ROLES)),
+        type: Sequelize.ENUM(...Object.values(USER_ROLES)),
         allowNull: false
       },
       can_manage_properties: {
