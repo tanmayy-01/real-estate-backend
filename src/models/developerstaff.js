@@ -22,11 +22,11 @@ module.exports = (sequelize, DataTypes) => {
         as: 'developer'
       })
 
-      DeveloperStaff.belongsToMany(models.StaffAssignedProperty, {
+      DeveloperStaff.belongsToMany(models.Property, {
         through: models.StaffAssignedProperty,
         foreignKey: 'staff_id',
         otherKey: 'property_id',
-        as: 'assignedProperties'
+        as: 'assignedProperties',
       });
     }
   }

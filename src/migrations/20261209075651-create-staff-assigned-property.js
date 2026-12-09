@@ -38,6 +38,12 @@ module.exports = {
         type: Sequelize.DATE
       }
     });
+
+    await queryInterface.addConstraint('staff_assigned_properties', {
+      fields: ['staff_id', 'property_id'],
+      type: 'unique',
+      name: 'unique_staff_property_assignment'
+    });
   },
   async down(queryInterface, Sequelize) {
     await queryInterface.dropTable('staff_assigned_properties');
