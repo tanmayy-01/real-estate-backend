@@ -55,9 +55,21 @@
                 </span>
               </td>
               <td class="action-cell">
-                <a href="/staff/<%= staff.staff_id %>" class="action-link action-view">View</a>
+                <button
+                  type="button"
+                  class="action-link action-view"
+                  data-staff="<%= JSON.stringify(staff) %>"
+                >
+                  View
+                </button>
                 <span class="action-sep">/</span>
-                <a href="/staff/<%= staff.staff_id %>/edit" class="action-link action-edit">Edit</a>
+                <button
+                  type="button"
+                  class="action-link action-edit"
+                  data-staff="<%= JSON.stringify(staff) %>"
+                >
+                  Edit
+                </button>
                 <span class="action-sep">/</span>
                 <button
                   type="button"
@@ -81,6 +93,7 @@
 </section>
 
 <%- include('partials/add-staff-modal', { staffRoles }) %>
+<%- include('partials/view-staff-modal') %>
 
 <script>
   // Remove staff confirmation
@@ -101,8 +114,138 @@
     });
   });
 
-  // Add Staff modal
+  // View Staff modal
+  const viewStaffModal = document.getElementById('view-staff-modal');
+  const viewStaffAlert = document.getElementById('view-staff-alert');
+  const viewAvatarEl = document.getElementById('view-staff-avatar');
+  const viewNameEl = document.getElementById('view-staff-name');
+  const viewRoleEl = document.getElementById('view-staff-role');
+  const viewPhoneEl = document.getElementById('view-staff-phone');
+  const viewEmailEl = document.getElementById('view-staff-email');
+  const viewStatusTextEl = document.getElementById('view-staff-status-text');
+  const viewStatusSelect = document.getElementById('view-staff-status-select');
+  const viewEditBtn = document.getElementById('view-staff-edit-btn');
+  const viewRemoveBtn = document.getElementById('view-staff-remove-btn');
+  const viewPermList = document.getElementById('view-staff-permissions');
+  let activeViewedStaff = null;
+
+  const STAFF_PERM_ITEMS = [
+    { key: 'can_manage_properties', label: 'Properties Management' },
+    { key: 'can_manage_crm', label: 'Leads & CRM' },
+    { key: 'can_track_payments', label: 'Payment Tracking' },
+    { key: 'can_manage_marketing', label: 'Marketing' },
+    { key: 'can_manage_facility', label: 'Facility Management' },
+  ];
+
+  const formatStaffRole = (role) =>
+    String(role || '')
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+  const applyViewStatusUI = (status) => {
+    const isActive = status === 'active';
+    viewStatusSelect.value = isActive ? 'active' : 'disabled';
+    viewStatusSelect.classList.toggle('is-active', isActive);
+    viewStatusSelect.classList.toggle('is-disabled', !isActive);
+
+    viewStatusTextEl.textContent = isActive ? 'Active' : 'Disable';
+    viewStatusTextEl.classList.toggle('status-active', isActive);
+    viewStatusTextEl.classList.toggle('status-disabled', !isActive);
+  };
+
+  const openViewStaffModal = (staff) => {
+    activeViewedStaff = staff;
+    const fullName = staff.user?.full_name || '-';
+    viewStaffAlert.hidden = true;
+    viewStaffAlert.textContent = '';
+
+    viewAvatarEl.innerHTML = '';
+    if (staff.user?.avatar_url) {
+      const img = document.createElement('img');
+      img.src = staff.user.avatar_url;
+      img.alt = fullName;
+      viewAvatarEl.appendChild(img);
+    } else {
+      viewAvatarEl.textContent = fullName.charAt(0).toUpperCase() || 'S';
+    }
+
+    viewNameEl.textContent = fullName;
+    viewRoleEl.textContent = formatStaffRole(staff.staff_role);
+    viewPhoneEl.textContent = staff.user?.phone_number || '-';
+    viewEmailEl.textContent = staff.user?.email || '-';
+    applyViewStatusUI(staff.status);
+
+    viewPermList.innerHTML = '';
+    STAFF_PERM_ITEMS.forEach(({ key, label }) => {
+      const allowed = Boolean(staff[key]);
+      const li = document.createElement('li');
+      li.className = 'perm-check-item';
+      li.innerHTML = `
+        <span class="perm-icon ${allowed ? 'perm-icon--yes' : 'perm-icon--no'}">${allowed ? '&#10003;' : '&times;'}</span>
+        <span>${label}</span>
+      `;
+      viewPermList.appendChild(li);
+    });
+
+    viewStaffModal.hidden = false;
+  };
+
+  const closeViewStaffModal = () => {
+    viewStaffModal.hidden = true;
+    activeViewedStaff = null;
+  };
+
+  document.querySelectorAll('.action-view').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const staff = JSON.parse(btn.dataset.staff || '{}');
+      openViewStaffModal(staff);
+    });
+  });
+
+  document.getElementById('close-view-staff-modal')?.addEventListener('click', closeViewStaffModal);
+  viewStaffModal?.addEventListener('click', (e) => {
+    if (e.target === viewStaffModal) closeViewStaffModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !viewStaffModal.hidden) closeViewStaffModal();
+  });
+
+  viewStatusSelect?.addEventListener('change', async () => {
+    if (!activeViewedStaff) return;
+    const prevStatus = activeViewedStaff.status;
+    const nextStatus = viewStatusSelect.value;
+
+    try {
+      await axios.patch(`/api/v1/staff/${activeViewedStaff.staff_id}`, { status: nextStatus });
+      window.location.reload();
+    } catch (err) {
+      applyViewStatusUI(prevStatus);
+      viewStaffAlert.textContent = err.response?.data?.message || 'Failed to update staff status.';
+      viewStaffAlert.hidden = false;
+    }
+  });
+
+  viewRemoveBtn?.addEventListener('click', () => {
+    if (!activeViewedStaff) return;
+    const staffId = activeViewedStaff.staff_id;
+    const staffName = activeViewedStaff.user?.full_name || 'this staff member';
+    closeViewStaffModal();
+
+    window.openConfirmModal({
+      title: 'Remove Staff',
+      message: `Are you sure you want to remove "${staffName}"?`,
+      confirmText: 'Remove',
+      onConfirm: async () => {
+        await axios.delete(`/api/v1/staff/${staffId}`);
+        window.location.reload();
+      },
+    });
+  });
+
+  // Add / Edit Staff modal
   const addStaffModal = document.getElementById('add-staff-modal');
+  const addStaffTitle = document.getElementById('add-staff-title');
   const addStaffForm = document.getElementById('add-staff-form');
   const addStaffAlert = document.getElementById('add-staff-alert');
   const submitStaffBtn = document.getElementById('submit-add-staff-btn');
@@ -111,6 +254,7 @@
   const permMenu = document.getElementById('perm-dropdown-menu');
   const permLabel = document.getElementById('perm-dropdown-label');
   const permCheckboxes = document.querySelectorAll('.perm-checkbox');
+  let editingStaffId = null;
 
   const showAddStaffError = (msg) => {
     if (!msg) {
@@ -139,9 +283,27 @@
     }
   };
 
-  const openAddStaffModal = () => {
+  const openStaffFormModal = (staff = null) => {
     addStaffForm.reset();
     showAddStaffError('');
+
+    if (staff) {
+      editingStaffId = staff.staff_id;
+      addStaffTitle.textContent = 'Edit Staff';
+      submitStaffBtn.textContent = 'Update Staff';
+      addStaffForm.elements.full_name.value = staff.user?.full_name || '';
+      addStaffForm.elements.email.value = staff.user?.email || '';
+      addStaffForm.elements.phone_number.value = staff.user?.phone_number || '';
+      addStaffForm.elements.staff_role.value = staff.staff_role || '';
+      permCheckboxes.forEach((cb) => {
+        cb.checked = Boolean(staff[cb.name]);
+      });
+    } else {
+      editingStaffId = null;
+      addStaffTitle.textContent = 'Add Staff';
+      submitStaffBtn.textContent = 'Add Staff';
+    }
+
     updatePermLabel();
     permMenu.hidden = true;
     permDropdown.classList.remove('is-open');
@@ -150,11 +312,27 @@
 
   const closeAddStaffModal = () => {
     addStaffModal.hidden = true;
+    editingStaffId = null;
     permMenu.hidden = true;
     permDropdown.classList.remove('is-open');
   };
 
-  document.getElementById('open-add-staff-btn')?.addEventListener('click', openAddStaffModal);
+  document.getElementById('open-add-staff-btn')?.addEventListener('click', () => openStaffFormModal());
+
+  document.querySelectorAll('.action-edit').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const staff = JSON.parse(btn.dataset.staff || '{}');
+      openStaffFormModal(staff);
+    });
+  });
+
+  viewEditBtn?.addEventListener('click', () => {
+    if (!activeViewedStaff) return;
+    const staffToEdit = activeViewedStaff;
+    closeViewStaffModal();
+    openStaffFormModal(staffToEdit);
+  });
+
   document.getElementById('close-add-staff-modal')?.addEventListener('click', closeAddStaffModal);
   document.getElementById('cancel-add-staff-btn')?.addEventListener('click', closeAddStaffModal);
 
@@ -210,18 +388,23 @@
       payload[cb.name] = cb.checked;
     });
 
+    const isEditing = Boolean(editingStaffId);
     submitStaffBtn.disabled = true;
-    submitStaffBtn.textContent = 'Adding...';
+    submitStaffBtn.textContent = isEditing ? 'Updating...' : 'Adding...';
 
     try {
-      await axios.post('/api/v1/staff', payload);
+      if (isEditing) {
+        await axios.patch(`/api/v1/staff/${editingStaffId}`, payload);
+      } else {
+        await axios.post('/api/v1/staff', payload);
+      }
       window.location.reload();
     } catch (err) {
       const data = err.response?.data;
-      const msg = data?.error?.[0] || data?.message || 'Failed to add staff.';
+      const msg = data?.error?.[0] || data?.message || (isEditing ? 'Failed to update staff.' : 'Failed to add staff.');
       showAddStaffError(msg);
       submitStaffBtn.disabled = false;
-      submitStaffBtn.textContent = 'Add Staff';
+      submitStaffBtn.textContent = isEditing ? 'Update Staff' : 'Add Staff';
     }
   });
 </script>

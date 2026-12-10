@@ -1,0 +1,82 @@
+<div id="view-staff-modal" class="modal-overlay" hidden>
+  <div class="view-staff-card" role="dialog" aria-modal="true" aria-labelledby="view-staff-name">
+    <div class="view-staff-close-row">
+      <button type="button" id="close-view-staff-modal" class="staff-modal-close" aria-label="Close modal">&times;</button>
+    </div>
+
+    <div id="view-staff-alert" class="staff-modal-alert" hidden></div>
+
+    <div class="view-staff-header">
+      <div class="view-staff-profile">
+        <div id="view-staff-avatar" class="view-staff-avatar">S</div>
+        <div>
+          <h2 id="view-staff-name" class="view-staff-name">-</h2>
+          <p id="view-staff-role" class="view-staff-role">-</p>
+        </div>
+      </div>
+
+      <div class="view-staff-actions">
+        <select id="view-staff-status-select" class="view-status-select" aria-label="Staff status">
+          <option value="active">Active</option>
+          <option value="disabled">Disable</option>
+        </select>
+        <button type="button" id="view-staff-edit-btn" class="btn-view-edit">Edit</button>
+        <button type="button" id="view-staff-remove-btn" class="btn-view-remove">Remove Staff</button>
+      </div>
+    </div>
+
+    <div class="view-staff-contact-bar">
+      <div class="contact-item">
+        <span class="contact-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+          </svg>
+        </span>
+        <div>
+          <div id="view-staff-phone" class="contact-value">-</div>
+          <div class="contact-label">Phone number</div>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <span class="contact-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+            <polyline points="22,6 12,13 2,6"></polyline>
+          </svg>
+        </span>
+        <div>
+          <div id="view-staff-email" class="contact-value">-</div>
+          <div class="contact-label">Email Address</div>
+        </div>
+      </div>
+
+      <div class="contact-item">
+        <span class="contact-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"></circle>
+            <polyline points="12 6 12 12 16 14"></polyline>
+          </svg>
+        </span>
+        <div>
+          <div id="view-staff-status-text" class="contact-value status-active">Active</div>
+          <div class="contact-label">Status</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view-staff-grid">
+      <div class="view-panel view-panel--permissions">
+        <h3 class="view-panel-title">Assigned Permissions / Access</h3>
+        <ul id="view-staff-permissions" class="perm-check-list"></ul>
+      </div>
+
+      <div class="view-panel view-panel--properties">
+        <h3 class="view-panel-title">Assigned Property</h3>
+        <div class="assigned-empty-box">
+          No properties assigned yet.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

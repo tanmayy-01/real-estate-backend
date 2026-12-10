@@ -1,4 +1,5 @@
 const { STATUS_CODES, STAFF_STATUS, USER_ROLES } = require("../constants");
+const { Op } = require("sequelize");
 const { sequelize, User } = require("../models");
 const {
   UserRepository,
@@ -130,37 +131,131 @@ const createStaffService = async (developerId, staffData) => {
   });
 };
 
+const USER_INCLUDE = {
+  model: User,
+  as: "user",
+  attributes: ["id", "full_name", "email", "phone_number", "avatar_url"],
+};
+
 const getAllStaffService = async (developerId) => {
   return await getAllStaffRepository({
     where: { developer_id: developerId },
-    include: [
-      {
-        model: User,
-        as: "user",
-        attributes: ["id", "full_name", "email", "phone_number", "avatar_url"],
-      },
-    ],
+    include: [USER_INCLUDE],
     order: [["createdAt", "DESC"]],
   });
 };
 
 const getStaffByIdService = async (id) => {
   return await getStaffByIdRepository(id, {
-    include: [
-      {
-        model: User,
-        as: "user",
-        attributes: ["id", "full_name", "email", "phone_number", "avatar_url"],
-      },
-    ],
+    include: [USER_INCLUDE],
   });
 };
 
 const updateStaffService = async (id, developerId, staffData) => {
   const staffId = await getOwnedStaff(id, developerId);
-  return await updateStaffRepository(staffId, {
-    ...staffData,
-    developer_id: developerId,
+  const userUpdates = {};
+  const staffUpdates = {};
+
+  if (staffData.full_name !== undefined || staffData.fullName !== undefined) {
+    const fullName = String(staffData.full_name ?? staffData.fullName).trim();
+    if (!fullName) {
+      throw new AppError("Full name cannot be empty", STATUS_CODES.BAD_REQUEST);
+    }
+    userUpdates.full_name = fullName;
+  }
+
+  if (staffData.email !== undefined) {
+    const email = String(staffData.email).trim().toLowerCase();
+    if (!email) {
+      throw new AppError("Email cannot be empty", STATUS_CODES.BAD_REQUEST);
+    }
+    userUpdates.email = email;
+  }
+
+  if (staffData.phone_number !== undefined || staffData.phoneNumber !== undefined) {
+    const phoneNumber = String(staffData.phone_number ?? staffData.phoneNumber).trim();
+    if (!phoneNumber) {
+      throw new AppError("Phone number cannot be empty", STATUS_CODES.BAD_REQUEST);
+    }
+    userUpdates.phone_number = phoneNumber;
+  }
+
+  if (staffData.staff_role !== undefined) {
+    if (!Object.values(USER_ROLES).includes(staffData.staff_role)) {
+      throw new AppError("Invalid staff role", STATUS_CODES.BAD_REQUEST);
+    }
+    staffUpdates.staff_role = staffData.staff_role;
+  }
+
+  if (staffData.status !== undefined) {
+    if (!Object.values(STAFF_STATUS).includes(staffData.status)) {
+      throw new AppError("Invalid staff status", STATUS_CODES.BAD_REQUEST);
+    }
+    staffUpdates.status = staffData.status;
+  }
+
+  const permissionKeys = [
+    "can_manage_properties",
+    "can_manage_crm",
+    "can_track_payments",
+    "can_manage_marketing",
+    "can_manage_facility",
+  ];
+  permissionKeys.forEach((key) => {
+    if (staffData[key] !== undefined) {
+      staffUpdates[key] = Boolean(staffData[key]);
+    }
+  });
+
+  if (Object.keys(userUpdates).length === 0 && Object.keys(staffUpdates).length === 0) {
+    throw new AppError("No valid fields provided to update", STATUS_CODES.BAD_REQUEST);
+  }
+
+  return await sequelize.transaction(async (transaction) => {
+    const conflictConditions = [];
+    if (userUpdates.email) conflictConditions.push({ email: userUpdates.email });
+    if (userUpdates.phone_number) conflictConditions.push({ phone_number: userUpdates.phone_number });
+
+    if (conflictConditions.length > 0) {
+      const existingUser = await userRepository.findOne({
+        where: {
+          id: { [Op.ne]: staffId },
+          [Op.or]: conflictConditions,
+        },
+        transaction,
+      });
+
+      if (existingUser) {
+        const field = existingUser.email === userUpdates.email ? "email" : "phone number";
+        throw new AppError(
+          `An account with this ${field} already exists`,
+          STATUS_CODES.CONFLICT
+        );
+      }
+    }
+
+    if (Object.keys(userUpdates).length > 0) {
+      await userRepository.update(staffId, userUpdates, { transaction });
+    }
+
+    if (Object.keys(staffUpdates).length > 0) {
+      await updateStaffRepository(staffId, staffUpdates, { transaction });
+    }
+
+    if (staffUpdates.staff_role) {
+      const roleRecord = await roleRepository.findByName(staffUpdates.staff_role, { transaction });
+      if (roleRecord) {
+        await userRoleRepository.updateWhere(
+          { role_id: roleRecord.id },
+          { where: { user_id: staffId }, transaction }
+        );
+      }
+    }
+
+    return await getStaffByIdRepository(staffId, {
+      include: [USER_INCLUDE],
+      transaction,
+    });
   });
 };
 

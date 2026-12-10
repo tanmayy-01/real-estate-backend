@@ -4,6 +4,7 @@ const {
   createStaffService,
   getAllStaffService,
   getStaffByIdService,
+  updateStaffService,
   deleteStaffService,
 } = require("../services");
 
@@ -40,6 +41,17 @@ const getStaffByIdController = async (req, res, next) => {
   }
 };
 
+const updateStaffController = async (req, res, next) => {
+  try {
+    const staff = await updateStaffService(req.params.id, req.user.id, req.body);
+    return res
+      .status(STATUS_CODES.OK)
+      .json(successResponse("Staff updated successfully", staff));
+  } catch (error) {
+    next(error);
+  }
+};
+
 const deleteStaffController = async (req, res, next) => {
   try {
     const result = await deleteStaffService(req.params.id, req.user.id);
@@ -55,5 +67,6 @@ module.exports = {
   createStaffController,
   getAllStaffController,
   getStaffByIdController,
+  updateStaffController,
   deleteStaffController,
 };
