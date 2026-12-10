@@ -1,6 +1,10 @@
 const { STATUS_CODES } = require("../constants");
 const { successResponse } = require("../utils");
-const { createStaffService } = require("../services");
+const {
+  createStaffService,
+  getAllStaffService,
+  getStaffByIdService,
+} = require("../services");
 
 const createStaffController = async (req, res, next) => {
   try {
@@ -13,6 +17,30 @@ const createStaffController = async (req, res, next) => {
   }
 };
 
+const getAllStaffController = async (req, res, next) => {
+  try {
+    const staffList = await getAllStaffService(req.user.id);
+    return res
+      .status(STATUS_CODES.OK)
+      .json(successResponse("Staff retrieved successfully", staffList));
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getStaffByIdController = async (req, res, next) => {
+  try {
+    const staff = await getStaffByIdService(req.params.id);
+    return res
+      .status(STATUS_CODES.OK)
+      .json(successResponse("Staff retrieved successfully", staff));
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createStaffController,
+  getAllStaffController,
+  getStaffByIdController,
 };
