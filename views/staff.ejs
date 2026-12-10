@@ -1,0 +1,227 @@
+<link rel="stylesheet" href="/css/staff.css" />
+
+<%
+  const formatRole = (role) =>
+    String(role || '')
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+%>
+
+<header class="topbar">
+  <div class="header-title">Staff Management</div>
+</header>
+
+<section class="staff-banner">
+  <div class="staff-banner-content">
+    <h1>Staff Management</h1>
+    <p>Add team members to help manage properties, leads, and daily operations.</p>
+    <button type="button" id="open-add-staff-btn" class="btn-add-staff">+ Add Staff</button>
+  </div>
+
+  <div class="staff-banner-image">
+    <img src="/images/staff-landing.png" alt="Staff Management" />
+  </div>
+</section>
+
+<section class="staff-list-card">
+  <h2 class="staff-list-title">Staff List</h2>
+
+  <% if (staffList && staffList.length > 0) { %>
+    <div class="table-wrap">
+      <table class="staff-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Role</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% staffList.forEach((staff) => {
+            const isActive = staff.status === 'active';
+            const staffName = staff.user?.full_name || '-';
+          %>
+            <tr>
+              <td><%= staffName %></td>
+              <td><%= formatRole(staff.staff_role) %></td>
+              <td><%= staff.user?.email || '-' %></td>
+              <td><%= staff.user?.phone_number || '-' %></td>
+              <td>
+                <span class="<%= isActive ? 'status-active' : 'status-disabled' %>">
+                  <%= isActive ? 'Active' : 'Disable' %>
+                </span>
+              </td>
+              <td class="action-cell">
+                <a href="/staff/<%= staff.staff_id %>" class="action-link action-view">View</a>
+                <span class="action-sep">/</span>
+                <a href="/staff/<%= staff.staff_id %>/edit" class="action-link action-edit">Edit</a>
+                <span class="action-sep">/</span>
+                <button
+                  type="button"
+                  class="action-link action-remove"
+                  data-id="<%= staff.staff_id %>"
+                  data-name="<%= staffName %>"
+                >
+                  Remove
+                </button>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+  <% } else { %>
+    <div class="empty-state">
+      <p>No staff members added yet.</p>
+    </div>
+  <% } %>
+</section>
+
+<%- include('partials/add-staff-modal', { staffRoles }) %>
+
+<script>
+  // Remove staff confirmation
+  document.querySelectorAll('.action-remove').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const staffId = btn.dataset.id;
+      const staffName = btn.dataset.name || 'this staff member';
+
+      window.openConfirmModal({
+        title: 'Remove Staff',
+        message: `Are you sure you want to remove "${staffName}"?`,
+        confirmText: 'Remove',
+        onConfirm: async () => {
+          await axios.delete(`/api/v1/staff/${staffId}`);
+          window.location.reload();
+        },
+      });
+    });
+  });
+
+  // Add Staff modal
+  const addStaffModal = document.getElementById('add-staff-modal');
+  const addStaffForm = document.getElementById('add-staff-form');
+  const addStaffAlert = document.getElementById('add-staff-alert');
+  const submitStaffBtn = document.getElementById('submit-add-staff-btn');
+  const permDropdown = document.getElementById('perm-dropdown');
+  const permTrigger = document.getElementById('perm-dropdown-trigger');
+  const permMenu = document.getElementById('perm-dropdown-menu');
+  const permLabel = document.getElementById('perm-dropdown-label');
+  const permCheckboxes = document.querySelectorAll('.perm-checkbox');
+
+  const showAddStaffError = (msg) => {
+    if (!msg) {
+      addStaffAlert.hidden = true;
+      addStaffAlert.textContent = '';
+      return;
+    }
+    addStaffAlert.textContent = msg;
+    addStaffAlert.hidden = false;
+  };
+
+  const updatePermLabel = () => {
+    const selected = Array.from(permCheckboxes)
+      .filter((cb) => cb.checked)
+      .map((cb) => cb.dataset.label);
+
+    if (selected.length === 0) {
+      permLabel.textContent = 'Select';
+      permTrigger.classList.add('is-placeholder');
+    } else if (selected.length <= 2) {
+      permLabel.textContent = selected.join(', ');
+      permTrigger.classList.remove('is-placeholder');
+    } else {
+      permLabel.textContent = `${selected.length} permissions selected`;
+      permTrigger.classList.remove('is-placeholder');
+    }
+  };
+
+  const openAddStaffModal = () => {
+    addStaffForm.reset();
+    showAddStaffError('');
+    updatePermLabel();
+    permMenu.hidden = true;
+    permDropdown.classList.remove('is-open');
+    addStaffModal.hidden = false;
+  };
+
+  const closeAddStaffModal = () => {
+    addStaffModal.hidden = true;
+    permMenu.hidden = true;
+    permDropdown.classList.remove('is-open');
+  };
+
+  document.getElementById('open-add-staff-btn')?.addEventListener('click', openAddStaffModal);
+  document.getElementById('close-add-staff-modal')?.addEventListener('click', closeAddStaffModal);
+  document.getElementById('cancel-add-staff-btn')?.addEventListener('click', closeAddStaffModal);
+
+  addStaffModal?.addEventListener('click', (e) => {
+    if (e.target === addStaffModal) closeAddStaffModal();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && !addStaffModal.hidden) closeAddStaffModal();
+  });
+
+  permTrigger?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const isOpening = permMenu.hidden;
+    permMenu.hidden = !isOpening;
+    permDropdown.classList.toggle('is-open', isOpening);
+    permTrigger.setAttribute('aria-expanded', String(isOpening));
+  });
+
+  permMenu?.addEventListener('click', (e) => e.stopPropagation());
+  permCheckboxes.forEach((cb) => cb.addEventListener('change', updatePermLabel));
+
+  document.addEventListener('click', () => {
+    if (!permMenu.hidden) {
+      permMenu.hidden = true;
+      permDropdown.classList.remove('is-open');
+      permTrigger.setAttribute('aria-expanded', 'false');
+    }
+  });
+
+  addStaffForm?.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    showAddStaffError('');
+
+    const full_name = addStaffForm.elements.full_name.value.trim();
+    const email = addStaffForm.elements.email.value.trim();
+    const phone_number = addStaffForm.elements.phone_number.value.trim();
+    const staff_role = addStaffForm.elements.staff_role.value;
+
+    if (!full_name) return showAddStaffError('Full Name is required.');
+    if (!email) return showAddStaffError('Email is required.');
+    if (!phone_number) return showAddStaffError('Phone Number is required.');
+    if (!staff_role) return showAddStaffError('Please select a Role.');
+
+    const payload = {
+      full_name,
+      email,
+      phone_number,
+      staff_role,
+    };
+
+    permCheckboxes.forEach((cb) => {
+      payload[cb.name] = cb.checked;
+    });
+
+    submitStaffBtn.disabled = true;
+    submitStaffBtn.textContent = 'Adding...';
+
+    try {
+      await axios.post('/api/v1/staff', payload);
+      window.location.reload();
+    } catch (err) {
+      const data = err.response?.data;
+      const msg = data?.error?.[0] || data?.message || 'Failed to add staff.';
+      showAddStaffError(msg);
+      submitStaffBtn.disabled = false;
+      submitStaffBtn.textContent = 'Add Staff';
+    }
+  });
+</script>

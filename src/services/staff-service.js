@@ -1,5 +1,5 @@
-const { STATUS_CODES, USER_ROLES, STAFF_STATUS } = require("../constants");
-const { sequelize } = require("../models");
+const { STATUS_CODES, STAFF_STATUS, USER_ROLES } = require("../constants");
+const { sequelize, User } = require("../models");
 const {
   UserRepository,
   RoleRepository,
@@ -8,8 +8,7 @@ const {
   createStaffRepository,
   getAllStaffRepository,
   getStaffByIdRepository,
-  updateStaffRepository,
-  deleteStaffRepository
+  updateStaffRepository
 } = require("../repositories");
 const { AppError, generatePassword, hashPassword } = require("../utils");
 
@@ -134,30 +133,41 @@ const createStaffService = async (developerId, staffData) => {
 const getAllStaffService = async (developerId) => {
   return await getAllStaffRepository({
     where: { developer_id: developerId },
+    include: [
+      {
+        model: User,
+        as: "user",
+        attributes: ["id", "full_name", "email", "phone_number", "avatar_url"],
+      },
+    ],
+    order: [["createdAt", "DESC"]],
   });
 };
 
 const getStaffByIdService = async (id) => {
-  return await getStaffByIdRepository(id);
+  return await getStaffByIdRepository(id, {
+    include: [
+      {
+        model: User,
+        as: "user",
+        attributes: ["id", "full_name", "email", "phone_number", "avatar_url"],
+      },
+    ],
+  });
 };
 
 const updateStaffService = async (id, developerId, staffData) => {
-  const staff = await getStaffByIdRepository(id);
-  if (!staff) {
-    throw new AppError("Staff not found", STATUS_CODES.NOT_FOUND);
-  }
-  return await updateStaffRepository(id, {
+  const staffId = await getOwnedStaff(id, developerId);
+  return await updateStaffRepository(staffId, {
     ...staffData,
     developer_id: developerId,
   });
 };
 
-const deleteStaffService = async (id) => {
-  const staff = await getStaffByIdRepository(id);
-  if (!staff) {
-    throw new AppError("Staff not found", STATUS_CODES.NOT_FOUND);
-  }
-  return await deleteStaffRepository(id);
+const deleteStaffService = async (id, developerId) => {
+  const staffId = await getOwnedStaff(id, developerId);
+  await userRepository.destroy(staffId);
+  return { staff_id: staffId };
 };
 
 module.exports = {

@@ -14,6 +14,7 @@ const {
     getPropertyCountService,
     getAllPropertiesService,
     getPropertyByIdService,
+    getAllStaffService,
 } = require('../services');
 
 const developerService = new DeveloperService();
@@ -222,6 +223,27 @@ const renderEditProperty = async (req, res, next) => {
     }
 };
 
+const renderStaff = async (req, res, next) => {
+    try {
+        if (!isDeveloper(req.user)) {
+            return res.redirect('/');
+        }
+        if (await redirectToDeveloperStep(req, res)) return;
+
+        const staffList = await getAllStaffService(req.user.id);
+        return res.render('staff', {
+            layout: 'layouts/app',
+            pageTitle: 'Real Estate - Staff Management',
+            activePage: 'staff',
+            user: req.user,
+            staffList,
+            staffRoles: Object.values(USER_ROLES),
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     renderHome,
     renderLogin,
@@ -235,4 +257,5 @@ module.exports = {
     renderPropertyDetail,
     renderAddProperty,
     renderEditProperty,
+    renderStaff,
 };

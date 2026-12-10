@@ -1,0 +1,104 @@
+<%
+  const formatLabel = (val) =>
+    String(val || '')
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+  const permissions = [
+    { key: 'can_manage_properties', label: 'Manage Properties' },
+    { key: 'can_manage_crm', label: 'Manage CRM' },
+    { key: 'can_track_payments', label: 'Track Payments' },
+    { key: 'can_manage_marketing', label: 'Manage Marketing' },
+    { key: 'can_manage_facility', label: 'Manage Facility' },
+  ];
+%>
+
+<div id="add-staff-modal" class="modal-overlay" hidden>
+  <div class="staff-modal-card" role="dialog" aria-modal="true" aria-labelledby="add-staff-title">
+    <div class="staff-modal-header">
+      <h2 id="add-staff-title" class="staff-modal-title">Add Staff</h2>
+      <button type="button" id="close-add-staff-modal" class="staff-modal-close" aria-label="Close modal">&times;</button>
+    </div>
+
+    <div id="add-staff-alert" class="staff-modal-alert" hidden></div>
+
+    <form id="add-staff-form" novalidate>
+      <div class="staff-form-group">
+        <label for="staff_full_name" class="staff-form-label">Full Name</label>
+        <input
+          type="text"
+          id="staff_full_name"
+          name="full_name"
+          class="staff-form-control"
+          placeholder="Enter Full Name"
+          required
+        />
+      </div>
+
+      <div class="staff-form-group">
+        <label for="staff_email" class="staff-form-label">Email</label>
+        <input
+          type="email"
+          id="staff_email"
+          name="email"
+          class="staff-form-control"
+          placeholder="Enter Email"
+          required
+        />
+      </div>
+
+      <div class="staff-form-group">
+        <label for="staff_phone" class="staff-form-label">Phone Number</label>
+        <input
+          type="text"
+          id="staff_phone"
+          name="phone_number"
+          class="staff-form-control"
+          placeholder="Enter Phone Number"
+          required
+        />
+      </div>
+
+      <div class="staff-form-group">
+        <label for="staff_role" class="staff-form-label">Role</label>
+        <select id="staff_role" name="staff_role" class="staff-form-control" required>
+          <option value="">Select</option>
+          <% (staffRoles || ['agent', 'developer']).forEach((role) => { %>
+            <option value="<%= role %>"><%= formatLabel(role) %></option>
+          <% }) %>
+        </select>
+      </div>
+
+      <div class="staff-form-group">
+        <label class="staff-form-label">Assign Access Permissions</label>
+        <div id="perm-dropdown" class="perm-dropdown">
+          <button
+            type="button"
+            id="perm-dropdown-trigger"
+            class="staff-form-control perm-trigger is-placeholder"
+            aria-expanded="false"
+          >
+            <span id="perm-dropdown-label">Select</span>
+            <svg class="perm-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div id="perm-dropdown-menu" class="perm-menu" hidden>
+            <% permissions.forEach((perm) => { %>
+              <label class="perm-option">
+                <input type="checkbox" name="<%= perm.key %>" value="true" class="perm-checkbox" data-label="<%= perm.label %>" />
+                <span><%= perm.label %></span>
+              </label>
+            <% }) %>
+          </div>
+        </div>
+      </div>
+
+      <div class="staff-modal-actions">
+        <button type="button" id="cancel-add-staff-btn" class="btn-modal-cancel">Cancel</button>
+        <button type="submit" id="submit-add-staff-btn" class="btn-modal-submit">Add Staff</button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -5,6 +5,7 @@ const {
   createStaffController,
   getAllStaffController,
   getStaffByIdController,
+  deleteStaffController,
 } = require("../../controllers");
 
 const router = express.Router();
@@ -17,5 +18,6 @@ router.use(
 router.post("/", createStaffController);
 router.get("/", getAllStaffController);
 router.get("/:id", getStaffByIdController);
+router.delete("/:id", deleteStaffController);
 
 module.exports = router;

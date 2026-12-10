@@ -15,9 +15,10 @@ class CrudRepository {
     }
 
     async destroy(id, options = {}) {
+        const pk = this.model.primaryKeyAttribute || 'id';
         const response = await this.model.destroy({
             ...options,
-            where: { id }
+            where: { [pk]: id }
         });
         if (!response) {
             throw new AppError('Resource not found to delete', STATUS_CODES.NOT_FOUND);
@@ -62,10 +63,11 @@ class CrudRepository {
     }
 
     async update(id, data, options = {}) {
+        const pk = this.model.primaryKeyAttribute || 'id';
         await this.get(id, options);
         await this.updateWhere(data, {
             ...options,
-            where: { id }
+            where: { [pk]: id }
         });
         return await this.get(id, options);
     }

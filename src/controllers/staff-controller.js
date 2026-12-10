@@ -4,6 +4,7 @@ const {
   createStaffService,
   getAllStaffService,
   getStaffByIdService,
+  deleteStaffService,
 } = require("../services");
 
 const createStaffController = async (req, res, next) => {
@@ -39,8 +40,20 @@ const getStaffByIdController = async (req, res, next) => {
   }
 };
 
+const deleteStaffController = async (req, res, next) => {
+  try {
+    const result = await deleteStaffService(req.params.id, req.user.id);
+    return res
+      .status(STATUS_CODES.OK)
+      .json(successResponse("Staff removed successfully", result));
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   createStaffController,
   getAllStaffController,
   getStaffByIdController,
+  deleteStaffController,
 };
