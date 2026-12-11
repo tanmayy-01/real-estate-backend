@@ -73,8 +73,29 @@
 
       <div class="view-panel view-panel--properties">
         <h3 class="view-panel-title">Assigned Property</h3>
-        <div class="assigned-empty-box">
-          No properties assigned yet.
+        <div id="view-assigned-properties" class="assigned-prop-list"></div>
+
+        <button type="button" id="toggle-assign-prop-btn" class="btn-assign-property">
+          Assign Property
+        </button>
+
+        <div id="assign-prop-panel" class="assign-prop-panel" hidden>
+          <% if (typeof properties !== 'undefined' && properties && properties.length > 0) { %>
+            <div class="assign-prop-options">
+              <% properties.forEach((prop) => { %>
+                <label class="assign-prop-option">
+                  <input type="checkbox" class="assign-prop-checkbox" value="<%= prop.id %>" />
+                  <span><%= prop.property_name %> (<%= prop.city %>)</span>
+                </label>
+              <% }) %>
+            </div>
+            <div class="assign-prop-actions">
+              <button type="button" id="cancel-assign-prop-btn" class="btn-assign-cancel">Cancel</button>
+              <button type="button" id="save-assign-prop-btn" class="btn-assign-save">Save</button>
+            </div>
+          <% } else { %>
+            <p class="assign-no-props">No properties created yet. Add a property first.</p>
+          <% } %>
         </div>
       </div>
     </div>

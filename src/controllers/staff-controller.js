@@ -5,6 +5,7 @@ const {
   getAllStaffService,
   getStaffByIdService,
   updateStaffService,
+  assignPropertiesToStaffService,
   deleteStaffService,
 } = require("../services");
 
@@ -52,6 +53,21 @@ const updateStaffController = async (req, res, next) => {
   }
 };
 
+const assignPropertiesToStaffController = async (req, res, next) => {
+  try {
+    const staff = await assignPropertiesToStaffService(
+      req.params.id,
+      req.user.id,
+      req.body.property_ids
+    );
+    return res
+      .status(STATUS_CODES.OK)
+      .json(successResponse("Properties assigned to staff successfully", staff));
+  } catch (error) {
+    next(error);
+  }
+};
+
 const deleteStaffController = async (req, res, next) => {
   try {
     const result = await deleteStaffService(req.params.id, req.user.id);
@@ -68,5 +84,6 @@ module.exports = {
   getAllStaffController,
   getStaffByIdController,
   updateStaffController,
+  assignPropertiesToStaffController,
   deleteStaffController,
 };

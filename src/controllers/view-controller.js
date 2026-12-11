@@ -230,13 +230,17 @@ const renderStaff = async (req, res, next) => {
         }
         if (await redirectToDeveloperStep(req, res)) return;
 
-        const staffList = await getAllStaffService(req.user.id);
+        const [staffList, properties] = await Promise.all([
+            getAllStaffService(req.user.id),
+            getAllPropertiesService(req.user.id),
+        ]);
         return res.render('staff', {
             layout: 'layouts/app',
             pageTitle: 'Real Estate - Staff Management',
             activePage: 'staff',
             user: req.user,
             staffList,
+            properties,
             staffRoles: Object.values(USER_ROLES),
         });
     } catch (error) {

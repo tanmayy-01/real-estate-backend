@@ -93,7 +93,7 @@
 </section>
 
 <%- include('partials/add-staff-modal', { staffRoles }) %>
-<%- include('partials/view-staff-modal') %>
+<%- include('partials/view-staff-modal', { properties }) %>
 
 <script>
   // Remove staff confirmation
@@ -127,6 +127,12 @@
   const viewEditBtn = document.getElementById('view-staff-edit-btn');
   const viewRemoveBtn = document.getElementById('view-staff-remove-btn');
   const viewPermList = document.getElementById('view-staff-permissions');
+  const viewAssignedPropsEl = document.getElementById('view-assigned-properties');
+  const toggleAssignPropBtn = document.getElementById('toggle-assign-prop-btn');
+  const assignPropPanel = document.getElementById('assign-prop-panel');
+  const saveAssignPropBtn = document.getElementById('save-assign-prop-btn');
+  const cancelAssignPropBtn = document.getElementById('cancel-assign-prop-btn');
+  const assignPropCheckboxes = document.querySelectorAll('.assign-prop-checkbox');
   let activeViewedStaff = null;
 
   const STAFF_PERM_ITEMS = [
@@ -187,6 +193,51 @@
       viewPermList.appendChild(li);
     });
 
+    const assigned = Array.isArray(staff.assignedProperties) ? staff.assignedProperties : [];
+    const assignedIds = new Set(assigned.map((p) => Number(p.id)));
+    assignPropCheckboxes.forEach((cb) => {
+      cb.checked = assignedIds.has(Number(cb.value));
+    });
+    assignPropPanel.hidden = true;
+    toggleAssignPropBtn.hidden = false;
+
+    viewAssignedPropsEl.innerHTML = '';
+    if (assigned.length === 0) {
+      viewAssignedPropsEl.innerHTML = '<div class="assigned-empty-box">No properties assigned yet.</div>';
+    } else {
+      assigned.forEach((prop) => {
+        const imgItem = Array.isArray(prop.media)
+          ? prop.media.find((m) => m.media_type === 'image' && m.file_url)
+          : null;
+        const thumbUrl = imgItem ? imgItem.file_url : '/images/defualt-property.png';
+        const isReady = prop.property_status === 'ready_to_move';
+
+        const card = document.createElement('div');
+        card.className = 'assigned-prop-card';
+        card.innerHTML = `
+          <div class="assigned-prop-top">
+            <div class="assigned-prop-main">
+              <img class="assigned-prop-thumb" src="${thumbUrl}" alt="" onerror="this.onerror=null;this.src='/images/defualt-property.png';" />
+              <div>
+                <div class="assigned-prop-name"></div>
+                <div class="assigned-prop-loc"></div>
+              </div>
+            </div>
+            <span class="assigned-prop-badge ${isReady ? 'badge-ready' : 'badge-construction'}">
+              ${isReady ? 'Ready to move' : 'Under Construction'}
+            </span>
+          </div>
+          <div class="assigned-prop-footer">
+            <span class="assigned-prop-status">Status: Active</span>
+            <a href="/properties/${prop.id}" class="btn-view-prop">View Property</a>
+          </div>
+        `;
+        card.querySelector('.assigned-prop-name').textContent = prop.property_name || '-';
+        card.querySelector('.assigned-prop-loc').textContent = `${formatStaffRole(prop.city)}, ${formatStaffRole(prop.state)}`;
+        viewAssignedPropsEl.appendChild(card);
+      });
+    }
+
     viewStaffModal.hidden = false;
   };
 
@@ -241,6 +292,36 @@
         window.location.reload();
       },
     });
+  });
+
+  toggleAssignPropBtn?.addEventListener('click', () => {
+    assignPropPanel.hidden = false;
+    toggleAssignPropBtn.hidden = true;
+  });
+
+  cancelAssignPropBtn?.addEventListener('click', () => {
+    assignPropPanel.hidden = true;
+    toggleAssignPropBtn.hidden = false;
+  });
+
+  saveAssignPropBtn?.addEventListener('click', async () => {
+    if (!activeViewedStaff) return;
+    const property_ids = Array.from(assignPropCheckboxes)
+      .filter((cb) => cb.checked)
+      .map((cb) => Number(cb.value));
+
+    saveAssignPropBtn.disabled = true;
+    saveAssignPropBtn.textContent = 'Saving...';
+
+    try {
+      await axios.put(`/api/v1/staff/${activeViewedStaff.staff_id}/properties`, { property_ids });
+      window.location.reload();
+    } catch (err) {
+      viewStaffAlert.textContent = err.response?.data?.message || 'Failed to assign properties.';
+      viewStaffAlert.hidden = false;
+      saveAssignPropBtn.disabled = false;
+      saveAssignPropBtn.textContent = 'Save';
+    }
   });
 
   // Add / Edit Staff modal

@@ -1,6 +1,6 @@
 const { STATUS_CODES, STAFF_STATUS, USER_ROLES } = require("../constants");
 const { Op } = require("sequelize");
-const { sequelize, User } = require("../models");
+const { sequelize, User, Property, PropertyMedia } = require("../models");
 const {
   UserRepository,
   RoleRepository,
@@ -9,7 +9,10 @@ const {
   createStaffRepository,
   getAllStaffRepository,
   getStaffByIdRepository,
-  updateStaffRepository
+  updateStaffRepository,
+  getAllPropertiesRepository,
+  bulkAssignPropertiesRepository,
+  deleteAssignedPropertiesByStaffIdRepository
 } = require("../repositories");
 const { AppError, generatePassword, hashPassword } = require("../utils");
 
@@ -137,17 +140,31 @@ const USER_INCLUDE = {
   attributes: ["id", "full_name", "email", "phone_number", "avatar_url"],
 };
 
+const ASSIGNED_PROPERTIES_INCLUDE = {
+  model: Property,
+  as: "assignedProperties",
+  attributes: ["id", "property_name", "city", "state", "property_status"],
+  through: { attributes: [] },
+  include: [
+    {
+      model: PropertyMedia,
+      as: "media",
+      attributes: ["media_type", "file_url"],
+    },
+  ],
+};
+
 const getAllStaffService = async (developerId) => {
   return await getAllStaffRepository({
     where: { developer_id: developerId },
-    include: [USER_INCLUDE],
+    include: [USER_INCLUDE, ASSIGNED_PROPERTIES_INCLUDE],
     order: [["createdAt", "DESC"]],
   });
 };
 
 const getStaffByIdService = async (id) => {
   return await getStaffByIdRepository(id, {
-    include: [USER_INCLUDE],
+    include: [USER_INCLUDE, ASSIGNED_PROPERTIES_INCLUDE],
   });
 };
 
@@ -253,7 +270,49 @@ const updateStaffService = async (id, developerId, staffData) => {
     }
 
     return await getStaffByIdRepository(staffId, {
-      include: [USER_INCLUDE],
+      include: [USER_INCLUDE, ASSIGNED_PROPERTIES_INCLUDE],
+      transaction,
+    });
+  });
+};
+
+const assignPropertiesToStaffService = async (id, developerId, propertyIds = []) => {
+  const staffId = await getOwnedStaff(id, developerId);
+
+  if (!Array.isArray(propertyIds)) {
+    throw new AppError("property_ids must be an array", STATUS_CODES.BAD_REQUEST);
+  }
+
+  const uniqueIds = [...new Set(propertyIds.map((pid) => Number(pid)))];
+  if (uniqueIds.some((pid) => !Number.isInteger(pid) || pid <= 0)) {
+    throw new AppError("Invalid property ID in property_ids", STATUS_CODES.BAD_REQUEST);
+  }
+
+  if (uniqueIds.length > 0) {
+    const ownedProperties = await getAllPropertiesRepository({
+      where: { id: uniqueIds, developer_id: developerId },
+      attributes: ["id"],
+    });
+    if (ownedProperties.length !== uniqueIds.length) {
+      throw new AppError(
+        "One or more properties do not exist or do not belong to you",
+        STATUS_CODES.FORBIDDEN
+      );
+    }
+  }
+
+  return await sequelize.transaction(async (transaction) => {
+    await deleteAssignedPropertiesByStaffIdRepository(staffId, { transaction });
+
+    if (uniqueIds.length > 0) {
+      await bulkAssignPropertiesRepository(
+        uniqueIds.map((property_id) => ({ staff_id: staffId, property_id })),
+        { transaction }
+      );
+    }
+
+    return await getStaffByIdRepository(staffId, {
+      include: [USER_INCLUDE, ASSIGNED_PROPERTIES_INCLUDE],
       transaction,
     });
   });
@@ -270,5 +329,6 @@ module.exports = {
   getAllStaffService,
   getStaffByIdService,
   updateStaffService,
+  assignPropertiesToStaffService,
   deleteStaffService,
 };

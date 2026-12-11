@@ -623,10 +623,192 @@ select.staff-form-control option {
   background: #ffffff;
   border: 1px dashed #e5e7eb;
   border-radius: 12px;
-  padding: 36px 16px;
+  padding: 28px 16px;
   text-align: center;
   font-size: 13px;
   color: #9ca3af;
+}
+
+.assigned-prop-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.assigned-prop-card {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  padding: 12px 14px;
+}
+
+.assigned-prop-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.assigned-prop-main {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.assigned-prop-thumb {
+  width: 52px;
+  height: 44px;
+  border-radius: 10px;
+  object-fit: cover;
+  background: #f1f5f9;
+  flex-shrink: 0;
+}
+
+.assigned-prop-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: #18181b;
+}
+
+.assigned-prop-loc {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.assigned-prop-badge {
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.badge-ready {
+  background: #ecfdf5;
+  color: #16a34a;
+}
+
+.badge-construction {
+  background: #fef3c7;
+  color: #d97706;
+}
+
+.assigned-prop-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.assigned-prop-status {
+  font-size: 12px;
+  color: #4b5563;
+}
+
+.btn-view-prop {
+  height: 32px;
+  padding: 0 14px;
+  border-radius: 8px;
+  background: #7c5dfa;
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 500;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.btn-view-prop:hover {
+  background: #6c47ff;
+}
+
+.btn-assign-property {
+  width: 100%;
+  height: 42px;
+  border-radius: 12px;
+  border: 1.5px solid #a78bfa;
+  background: #ffffff;
+  color: #7c5dfa;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-assign-property:hover {
+  background: #f5f3ff;
+}
+
+.assign-prop-panel {
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 12px;
+}
+
+.assign-prop-options {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 150px;
+  overflow-y: auto;
+  margin-bottom: 12px;
+}
+
+.assign-prop-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  color: #374151;
+  cursor: pointer;
+}
+
+.assign-prop-checkbox {
+  accent-color: #7c5dfa;
+}
+
+.assign-prop-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-assign-cancel,
+.btn-assign-save {
+  height: 34px;
+  padding: 0 16px;
+  border-radius: 8px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-assign-cancel {
+  background: #ffffff;
+  color: #6b7280;
+  border: 1px solid #d1d5db;
+}
+
+.btn-assign-save {
+  background: #7c5dfa;
+  color: #ffffff;
+  border: none;
+}
+
+.btn-assign-save:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.assign-no-props {
+  font-size: 13px;
+  color: #9ca3af;
+  text-align: center;
 }
 
 @media (max-width: 720px) {
