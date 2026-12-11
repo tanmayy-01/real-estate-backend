@@ -211,6 +211,19 @@ const STAFF_ACCESS_PERMISSIONS = Object.freeze({
   MANAGE_FACILITY: 'manage_facility',
 });
 
+const FACILITY_COMPANIES_STATUS = Object.freeze({
+  ACTIVE: 'active',
+  EXPIRED: 'expired',
+  TERMINATED: 'terminated',
+})
+
+const FACILITY_COMPANIES_DOCUMENT_TYPES = Object.freeze({
+  REGISTRATION_CERTIFICATE: 'registration_certificate',
+  INSURANCE_CERTIFICATE: 'insurance_certificate',
+  CONTRACT_AGREEMENT: 'contract_agreement',
+  OTHER: 'other',
+})
+
 module.exports = {
   USER_ROLES,
   COUNTRY_CODES,
@@ -230,5 +243,7 @@ module.exports = {
   PROPERTY_DOCUMENT_TYPES,
   OTP_PURPOSES,
   STAFF_STATUS,
-  STAFF_ACCESS_PERMISSIONS
+  STAFF_ACCESS_PERMISSIONS,
+  FACILITY_COMPANIES_STATUS,
+  FACILITY_COMPANIES_DOCUMENT_TYPES,
 }
