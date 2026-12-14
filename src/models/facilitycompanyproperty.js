@@ -34,15 +34,15 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: false,
     },
     contract_start_date: {
-      type: DataTypes.DATE,
+      type: DataTypes.DATEONLY,
       allowNull: false,
     },
     contract_end_date: {
-      type: DataTypes.DATE,
+      type: DataTypes.DATEONLY,
       allowNull: true,
     },
     terminated_at: {
-      type: DataTypes.DATE,
+      type: DataTypes.DATEONLY,
       allowNull: true,
     }
   }, {
