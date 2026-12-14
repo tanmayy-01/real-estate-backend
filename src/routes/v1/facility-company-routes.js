@@ -2,6 +2,10 @@ const express = require("express");
 const { USER_ROLES } = require("../../constants");
 const { AuthMiddlewares, validateRequest } = require("../../middlewares");
 const {
+  createFacilityCompanySchema,
+  updateFacilityCompanySchema,
+} = require("../../validators");
+const {
   createFacilityCompanyController,
   getAllFacilityCompaniesController,
   getFacilityCompanyByIdController,
@@ -16,10 +20,10 @@ router.use(
   AuthMiddlewares.checkRole(USER_ROLES.DEVELOPER),
 );
 
-router.post("/", createFacilityCompanyController);
+router.post("/", validateRequest(createFacilityCompanySchema), createFacilityCompanyController);
 router.get("/", getAllFacilityCompaniesController);
 router.get("/:id", getFacilityCompanyByIdController);
-router.put("/:id", updateFacilityCompanyController);
+router.put("/:id", validateRequest(updateFacilityCompanySchema), updateFacilityCompanyController);
 router.delete("/:id", deleteFacilityCompanyController);
 
 module.exports = router;
