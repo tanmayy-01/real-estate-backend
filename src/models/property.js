@@ -55,6 +55,11 @@ module.exports = (sequelize, DataTypes) => {
         otherKey: 'staff_id',
         as: 'assignedStaff',
       });
+
+      Property.hasMany(models.FacilityCompanyProperty, {
+        foreignKey: 'property_id',
+        as: 'facilityCompanies'
+      });
     }
   }
   Property.init(

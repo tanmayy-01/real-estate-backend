@@ -21,6 +21,11 @@ module.exports = (sequelize, DataTypes) => {
         foreignKey: 'facility_company_id',
         as: 'documents'
       })
+
+      FacilityCompany.hasMany(models.FacilityCompanyProperty, {
+        foreignKey: 'facility_company_id',
+        as: 'properties'
+      })
     }
   }
   FacilityCompany.init({
