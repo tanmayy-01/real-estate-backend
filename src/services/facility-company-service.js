@@ -1,3 +1,4 @@
+const { STATUS_CODES } = require("../constants");
 const { sequelize } = require("../models");
 const {
   createFacilityCompanyRepository,
@@ -8,6 +9,26 @@ const {
   createFacilityCompanyDocRepository,
   bulkCreateFacilityCompanyPropertiesRepository,
 } = require("../repositories");
+const { AppError } = require("../utils");
+
+const COMPANY_INCLUDE = [
+  "documents",
+  { association: "properties", include: ["property"] },
+];
+
+const getOwnedFacilityCompany = async (id, developerId) => {
+  const company = await getFacilityCompanyByIdRepository(id);
+  if (!company) {
+    throw new AppError("Facility company not found", STATUS_CODES.NOT_FOUND);
+  }
+  if (company.developer_id !== developerId) {
+    throw new AppError(
+      "You are not authorized to access this facility company",
+      STATUS_CODES.FORBIDDEN
+    );
+  }
+  return company.id;
+};
 
 const createFacilityCompanyService = async (developerId, data) => {
   const {
@@ -52,31 +73,39 @@ const createFacilityCompanyService = async (developerId, data) => {
     }
 
     return await getFacilityCompanyByIdRepository(company.id, {
-      include: ["documents", "properties"],
+      include: COMPANY_INCLUDE,
       transaction,
     });
   });
 };
 
 const getAllFacilityCompaniesService = async (developerId) => {
-    const companies = await getAllFacilityCompaniesRepository({ where: { developer_id: developerId } });
-    return companies;
-}
+  return await getAllFacilityCompaniesRepository({
+    where: { developer_id: developerId },
+    include: COMPANY_INCLUDE,
+    order: [["createdAt", "DESC"]],
+  });
+};
 
-const getFacilityCompanyByIdService = async (id) => {
-    const company = await getFacilityCompanyByIdRepository(id);
-    return company;
+const getFacilityCompanyByIdService = async (id, developerId) => {
+  if (developerId !== undefined) {
+    await getOwnedFacilityCompany(id, developerId);
+  }
+  return await getFacilityCompanyByIdRepository(id, {
+    include: COMPANY_INCLUDE,
+  });
 };
 
 const updateFacilityCompanyService = async (id, data) => {
-    const updatedCompany = await updateFacilityCompanyRepository(id, data);
-    return updatedCompany;
-}
+  const updatedCompany = await updateFacilityCompanyRepository(id, data);
+  return updatedCompany;
+};
 
 const deleteFacilityCompanyService = async (id, developerId) => {
-    const deletedCompany = await deleteFacilityCompanyRepository({ where: { id, developer_id: developerId } });
-    return deletedCompany;
-}
+  const companyId = await getOwnedFacilityCompany(id, developerId);
+  await deleteFacilityCompanyRepository(companyId);
+  return { id: companyId };
+};
 
 module.exports = {
     createFacilityCompanyService,

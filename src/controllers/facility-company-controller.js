@@ -32,7 +32,7 @@ const getAllFacilityCompaniesController = async (req, res, next) => {
 
 const getFacilityCompanyByIdController = async (req, res, next) => {
   try {
-    const company = await getFacilityCompanyByIdService(req.params.id);
+    const company = await getFacilityCompanyByIdService(req.params.id, req.user.id);
     return res
     .status(STATUS_CODES.OK)
     .json(successResponse("Company retrieved successfully",company));
