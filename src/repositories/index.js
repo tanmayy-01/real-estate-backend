@@ -12,4 +12,5 @@ module.exports = {
     ...require('./property-docs-repository'),
     ...require('./staff-repository'),
     ...require('./staff-assigned-property-repository'),
+    ...require('./facility-company-repository'),
 };
