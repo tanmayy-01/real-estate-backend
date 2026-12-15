@@ -23,7 +23,7 @@ router.use(
 router.post("/", uploadFacilityCompanyFile, validateRequest(createFacilityCompanySchema), createFacilityCompanyController);
 router.get("/", getAllFacilityCompaniesController);
 router.get("/:id", getFacilityCompanyByIdController);
-router.put("/:id", validateRequest(updateFacilityCompanySchema), updateFacilityCompanyController);
+router.put("/:id", uploadFacilityCompanyFile, validateRequest(updateFacilityCompanySchema), updateFacilityCompanyController);
 router.delete("/:id", deleteFacilityCompanyController);
 
 module.exports = router;

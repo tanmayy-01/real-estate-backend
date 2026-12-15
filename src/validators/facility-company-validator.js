@@ -28,6 +28,13 @@ const createFacilityCompanySchema = baseFacilityCompanySchema.extend({
 
 const updateFacilityCompanySchema = baseFacilityCompanySchema
     .partial()
+    .extend({
+        property_ids: z.array(z.coerce.number().int().positive()).optional(),
+        contract_start_date: z.coerce.date().optional(),
+        contract_end_date: z.coerce.date().optional(),
+        document_type: z.enum(Object.values(FACILITY_COMPANIES_DOCUMENT_TYPES)).optional(),
+        file_url: z.string().trim().min(1).optional(),
+    })
     .refine((data) => Object.keys(data).length > 0, {
         message: 'At least one field is required to update',
     });

@@ -18,6 +18,7 @@ const {
     getPropertyByIdService,
     getAllStaffService,
     getAllFacilityCompaniesService,
+    getFacilityCompanyByIdService,
 } = require('../services');
 
 const developerService = new DeveloperService();
@@ -285,10 +286,40 @@ const renderAddFacilityCompany = async (req, res, next) => {
             pageTitle: 'Real Estate - Add Facility Company',
             activePage: 'facility',
             user: req.user,
+            company: null,
             properties,
             documentTypes: Object.values(FACILITY_COMPANIES_DOCUMENT_TYPES),
         });
     } catch (error) {
+        next(error);
+    }
+};
+
+const renderEditFacilityCompany = async (req, res, next) => {
+    try {
+        if (!isDeveloper(req.user)) {
+            return res.redirect('/');
+        }
+        if (await redirectToDeveloperStep(req, res)) return;
+
+        const [company, properties] = await Promise.all([
+            getFacilityCompanyByIdService(req.params.id, req.user.id),
+            getAllPropertiesService(req.user.id),
+        ]);
+
+        return res.render('add-facility-company', {
+            layout: 'layouts/app',
+            pageTitle: `Edit ${company.company_name}`,
+            activePage: 'facility',
+            user: req.user,
+            company: company.toJSON ? company.toJSON() : company,
+            properties,
+            documentTypes: Object.values(FACILITY_COMPANIES_DOCUMENT_TYPES),
+        });
+    } catch (error) {
+        if ([400, 403, 404].includes(error?.statusCode)) {
+            return res.redirect('/facility');
+        }
         next(error);
     }
 };
@@ -309,4 +340,5 @@ module.exports = {
     renderStaff,
     renderFacilityCompanies,
     renderAddFacilityCompany,
+    renderEditFacilityCompany,
 };

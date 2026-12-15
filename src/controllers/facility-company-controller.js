@@ -43,7 +43,7 @@ const getFacilityCompanyByIdController = async (req, res, next) => {
 
 const updateFacilityCompanyController = async (req, res, next) => {
   try {
-    const company = await updateFacilityCompanyService(req.params.id, req.body);
+    const company = await updateFacilityCompanyService(req.params.id, req.user.id, req.body);
     return res
     .status(STATUS_CODES.OK)
     .json(successResponse("Company updated successfully",company));

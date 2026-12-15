@@ -240,6 +240,22 @@ select.form-control option {
   cursor: pointer;
 }
 
+.existing-doc-note {
+  font-size: 12px;
+  color: #6b7280;
+  margin-top: 2px;
+}
+
+.existing-doc-note a {
+  color: #7c5dfa;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.existing-doc-note a:hover {
+  text-decoration: underline;
+}
+
 .form-actions {
   display: flex;
   justify-content: flex-end;
