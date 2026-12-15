@@ -8,6 +8,7 @@ const {
     STATE,
     COUNTRY,
     AMENITIES,
+    FACILITY_COMPANIES_STATUS,
 } = require('../constants');
 const {
     DeveloperService,
@@ -15,6 +16,7 @@ const {
     getAllPropertiesService,
     getPropertyByIdService,
     getAllStaffService,
+    getAllFacilityCompaniesService,
 } = require('../services');
 
 const developerService = new DeveloperService();
@@ -248,6 +250,27 @@ const renderStaff = async (req, res, next) => {
     }
 };
 
+const renderFacilityCompanies = async (req, res, next) => {
+    try {
+        if (!isDeveloper(req.user)) {
+            return res.redirect('/');
+        }
+        if (await redirectToDeveloperStep(req, res)) return;
+
+        const companies = await getAllFacilityCompaniesService(req.user.id);
+        return res.render('facility', {
+            layout: 'layouts/app',
+            pageTitle: 'Real Estate - Facility Management',
+            activePage: 'facility',
+            user: req.user,
+            companies,
+            statuses: Object.values(FACILITY_COMPANIES_STATUS),
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     renderHome,
     renderLogin,
@@ -262,4 +285,5 @@ module.exports = {
     renderAddProperty,
     renderEditProperty,
     renderStaff,
+    renderFacilityCompanies,
 };

@@ -1,0 +1,180 @@
+<link rel="stylesheet" href="/css/facility.css" />
+
+<%
+  const formatStatus = (val) =>
+    String(val || '').replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+  const formatMonthYear = (val) => {
+    if (!val) return '';
+    return new Date(val).toLocaleDateString('en-US', {
+      month: 'short',
+      year: 'numeric',
+    });
+  };
+%>
+
+<header class="topbar">
+  <div class="header-title">Facility Management</div>
+</header>
+
+<section class="facility-banner">
+  <div class="facility-banner-content">
+    <h1>Facility Management</h1>
+    <p>Assign and manage facility management companies for your properties. Track contracts, performance, and property coverage.</p>
+    <a href="/facility/add" class="btn-add-company">+ Add New Facility Company</a>
+  </div>
+
+  <div class="facility-banner-image">
+    <img src="/images/facility-company.png" alt="Facility Management" />
+  </div>
+</section>
+
+<!-- Total Companies Count Only -->
+<section class="stats-row">
+  <div class="stat-card">
+    <div class="stat-title">Total Companies</div>
+    <div class="stat-value"><%= companies.length %></div>
+  </div>
+</section>
+
+<!-- Facility Company List -->
+<section class="company-list-card">
+  <h2 class="company-list-title">Facility Company List</h2>
+
+  <div class="company-filters">
+    <div class="search-input-wrap">
+      <input
+        type="text"
+        id="company-search"
+        class="filter-input"
+        placeholder="Search by company name"
+        autocomplete="off"
+      />
+      <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"></circle>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+      </svg>
+    </div>
+
+    <select id="company-status-filter" class="filter-select" aria-label="Filter by status">
+      <option value="">All Status</option>
+      <% statuses.forEach((st) => { %>
+        <option value="<%= st %>"><%= formatStatus(st) %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <% if (companies && companies.length > 0) { %>
+    <div class="table-wrap">
+      <table class="company-table">
+        <thead>
+          <tr>
+            <th>Company Name</th>
+            <th>Contact Person</th>
+            <th>Email</th>
+            <th>Assigned Properties</th>
+            <th>Contract Period</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="company-table-body">
+          <% companies.forEach((company) => {
+            const assignedList = Array.isArray(company.properties) ? company.properties : [];
+            const firstContract = assignedList[0];
+            const startText = formatMonthYear(firstContract?.contract_start_date);
+            const endText = formatMonthYear(firstContract?.contract_end_date);
+            const contractPeriod = startText
+              ? (endText ? `${startText} - ${endText}` : `${startText} - Ongoing`)
+              : '-';
+            const statusClass =
+              company.status === 'active'
+                ? 'status-active'
+                : company.status === 'expired'
+                  ? 'status-expired'
+                  : 'status-terminated';
+          %>
+            <tr
+              class="company-row"
+              data-name="<%= (company.company_name || '').toLowerCase() %>"
+              data-status="<%= company.status %>"
+            >
+              <td><%= company.company_name %></td>
+              <td><%= company.contact_person || '-' %></td>
+              <td><%= company.email || '-' %></td>
+              <td><%= assignedList.length %></td>
+              <td><%= contractPeriod %></td>
+              <td>
+                <span class="<%= statusClass %>"><%= formatStatus(company.status) %></span>
+              </td>
+              <td class="action-cell">
+                <a href="/facility/<%= company.id %>" class="action-link action-view">View</a>
+                <span class="action-sep">/</span>
+                <a href="/facility/<%= company.id %>/edit" class="action-link action-edit">Edit</a>
+                <span class="action-sep">/</span>
+                <button
+                  type="button"
+                  class="action-link action-terminate"
+                  data-id="<%= company.id %>"
+                  data-name="<%= company.company_name %>"
+                >
+                  Terminate
+                </button>
+              </td>
+            </tr>
+          <% }) %>
+        </tbody>
+      </table>
+    </div>
+    <p id="no-filter-match" class="empty-filter-msg" hidden>No matching facility companies found.</p>
+  <% } else { %>
+    <div class="empty-state">
+      <p>No facility companies added yet.</p>
+    </div>
+  <% } %>
+</section>
+
+<script>
+  // Simple search & status filter
+  const searchInput = document.getElementById('company-search');
+  const statusSelect = document.getElementById('company-status-filter');
+  const rows = document.querySelectorAll('.company-row');
+  const noMatchEl = document.getElementById('no-filter-match');
+
+  const filterCompanies = () => {
+    const query = (searchInput?.value || '').trim().toLowerCase();
+    const status = statusSelect?.value || '';
+    let visible = 0;
+
+    rows.forEach((row) => {
+      const matchName = !query || row.dataset.name.includes(query);
+      const matchStatus = !status || row.dataset.status === status;
+      const show = matchName && matchStatus;
+      row.hidden = !show;
+      if (show) visible += 1;
+    });
+
+    if (noMatchEl) noMatchEl.hidden = visible > 0 || rows.length === 0;
+  };
+
+  searchInput?.addEventListener('input', filterCompanies);
+  statusSelect?.addEventListener('change', filterCompanies);
+
+  // Terminate company confirmation
+  document.querySelectorAll('.action-terminate').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const companyId = btn.dataset.id;
+      const companyName = btn.dataset.name || 'this company';
+
+      window.openConfirmModal({
+        title: 'Terminate Company',
+        message: `Are you sure you want to terminate "${companyName}"?`,
+        confirmText: 'Terminate',
+        onConfirm: async () => {
+          await axios.put(`/api/v1/facility-companies/${companyId}`, { status: 'terminated' });
+          window.location.reload();
+        },
+      });
+    });
+  });
+</script>

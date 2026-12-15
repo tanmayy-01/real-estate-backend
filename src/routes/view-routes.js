@@ -19,5 +19,6 @@ router.get('/add-property', AuthMiddlewares.requireViewAuth, ViewController.rend
 router.get('/properties/:id/edit', AuthMiddlewares.requireViewAuth, ViewController.renderEditProperty);
 router.get('/properties/:id', AuthMiddlewares.requireViewAuth, ViewController.renderPropertyDetail);
 router.get('/staff', AuthMiddlewares.requireViewAuth, ViewController.renderStaff);
+router.get('/facility', AuthMiddlewares.requireViewAuth, ViewController.renderFacilityCompanies);
 
 module.exports = router;

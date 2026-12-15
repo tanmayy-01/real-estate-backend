@@ -1,0 +1,279 @@
+.header-title {
+  font-size: 1.3rem;
+  font-weight: 500;
+  padding: 0 12px 24px;
+}
+
+.facility-banner {
+  background: #f5f3ff;
+  border: 1px solid #c4b5fd;
+  border-radius: 18px;
+  padding: 0 36px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 22px;
+  overflow: hidden;
+}
+
+.facility-banner-content {
+  max-width: 520px;
+  padding: 28px 0;
+}
+
+.facility-banner-content h1 {
+  font-size: 1.3rem;
+  font-weight: 600;
+  color: #4b5563;
+  margin-bottom: 6px;
+}
+
+.facility-banner-content p {
+  font-size: 0.9rem;
+  color: #6b7280;
+  margin-bottom: 22px;
+  line-height: 1.5;
+}
+
+.btn-add-company {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 28px;
+  background: #7c5dfa;
+  color: #ffffff;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  border-radius: 12px;
+  box-shadow: 0 6px 16px rgba(124, 93, 250, 0.25);
+}
+
+.btn-add-company:hover {
+  background: #6c47ff;
+}
+
+.facility-banner-image {
+  align-self: flex-end;
+  padding-top: 16px;
+}
+
+.facility-banner-image img {
+  max-height: 175px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.stats-row {
+  display: flex;
+  margin-bottom: 22px;
+}
+
+.stat-card {
+  width: 240px;
+  background: #ffffff;
+  border: 1px solid #f1f5f9;
+  border-radius: 16px;
+  padding: 18px 22px;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+}
+
+.stat-title {
+  font-size: 14px;
+  font-weight: 500;
+  color: #4b5563;
+  margin-bottom: 10px;
+}
+
+.stat-value {
+  font-size: 1.75rem;
+  font-weight: 600;
+  color: #18181b;
+}
+
+.company-list-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 24px;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.company-list-title {
+  font-size: 1.05rem;
+  font-weight: 500;
+  color: #18181b;
+  margin-bottom: 16px;
+}
+
+.company-filters {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+  flex-wrap: wrap;
+}
+
+.search-input-wrap {
+  position: relative;
+  width: 320px;
+  max-width: 100%;
+}
+
+.filter-input {
+  width: 100%;
+  height: 42px;
+  padding: 0 38px 0 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #18181b;
+  outline: none;
+}
+
+.filter-input:focus,
+.filter-select:focus {
+  border-color: #7c5dfa;
+}
+
+.search-icon {
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 16px;
+  height: 16px;
+  color: #6b7280;
+  pointer-events: none;
+}
+
+.filter-select {
+  height: 42px;
+  padding: 0 36px 0 14px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #4b5563;
+  background-color: #ffffff;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  outline: none;
+}
+
+.table-wrap {
+  overflow-x: auto;
+}
+
+.company-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.company-table thead tr {
+  background: #f5f3ff;
+}
+
+.company-table th {
+  text-align: left;
+  padding: 14px 16px;
+  font-weight: 500;
+  color: #4b5563;
+}
+
+.company-table th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.company-table th:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.company-table td {
+  padding: 16px;
+  color: #4b5563;
+  border-bottom: 1px solid #f1f5f9;
+}
+
+.company-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.status-active {
+  color: #16a34a;
+  font-weight: 500;
+}
+
+.status-expired {
+  color: #d97706;
+  font-weight: 500;
+}
+
+.status-terminated {
+  color: #ef4444;
+  font-weight: 500;
+}
+
+.action-cell {
+  white-space: nowrap;
+}
+
+.action-link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.action-view {
+  color: #7c5dfa;
+}
+
+.action-edit {
+  color: #f59e0b;
+}
+
+.action-terminate {
+  color: #ef4444;
+}
+
+.action-sep {
+  color: #9ca3af;
+  margin: 0 4px;
+}
+
+.empty-state {
+  border: 1px dashed #e2e8f0;
+  border-radius: 12px;
+  padding: 40px 20px;
+  text-align: center;
+  color: #9ca3af;
+  font-size: 14px;
+}
+
+.empty-filter-msg {
+  margin-top: 14px;
+  text-align: center;
+  font-size: 13px;
+  color: #9ca3af;
+}
+
+@media (max-width: 850px) {
+  .facility-banner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

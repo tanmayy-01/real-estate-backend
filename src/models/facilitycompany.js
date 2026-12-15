@@ -37,13 +37,13 @@ module.exports = (sequelize, DataTypes) => {
       type: DataTypes.STRING,
       allowNull: false,
     },
-    registration_number: {
+    phone_number: {
       type: DataTypes.STRING,
       allowNull: false,
     },
     contact_person: {
       type: DataTypes.STRING,
-      allowNull: true,
+      allowNull: false,
     },
     email: {
       type: DataTypes.STRING,

@@ -26,7 +26,11 @@ module.exports = {
       },
       contact_person: {
         type: Sequelize.STRING,
-        allowNull: true
+        allowNull: false
+      },
+      phone_number: {
+        type: Sequelize.STRING,
+        allowNull: false
       },
       email: {
         type: Sequelize.STRING,
