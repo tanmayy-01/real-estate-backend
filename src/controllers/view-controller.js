@@ -9,6 +9,7 @@ const {
     COUNTRY,
     AMENITIES,
     FACILITY_COMPANIES_STATUS,
+    FACILITY_COMPANIES_DOCUMENT_TYPES,
 } = require('../constants');
 const {
     DeveloperService,
@@ -271,6 +272,27 @@ const renderFacilityCompanies = async (req, res, next) => {
     }
 };
 
+const renderAddFacilityCompany = async (req, res, next) => {
+    try {
+        if (!isDeveloper(req.user)) {
+            return res.redirect('/');
+        }
+        if (await redirectToDeveloperStep(req, res)) return;
+
+        const properties = await getAllPropertiesService(req.user.id);
+        return res.render('add-facility-company', {
+            layout: 'layouts/app',
+            pageTitle: 'Real Estate - Add Facility Company',
+            activePage: 'facility',
+            user: req.user,
+            properties,
+            documentTypes: Object.values(FACILITY_COMPANIES_DOCUMENT_TYPES),
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     renderHome,
     renderLogin,
@@ -286,4 +308,5 @@ module.exports = {
     renderEditProperty,
     renderStaff,
     renderFacilityCompanies,
+    renderAddFacilityCompany,
 };

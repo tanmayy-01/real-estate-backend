@@ -1,6 +1,6 @@
 const express = require("express");
 const { USER_ROLES } = require("../../constants");
-const { AuthMiddlewares, validateRequest } = require("../../middlewares");
+const { AuthMiddlewares, validateRequest, uploadFacilityCompanyFile } = require("../../middlewares");
 const {
   createFacilityCompanySchema,
   updateFacilityCompanySchema,
@@ -20,7 +20,7 @@ router.use(
   AuthMiddlewares.checkRole(USER_ROLES.DEVELOPER),
 );
 
-router.post("/", validateRequest(createFacilityCompanySchema), createFacilityCompanyController);
+router.post("/", uploadFacilityCompanyFile, validateRequest(createFacilityCompanySchema), createFacilityCompanyController);
 router.get("/", getAllFacilityCompaniesController);
 router.get("/:id", getFacilityCompanyByIdController);
 router.put("/:id", validateRequest(updateFacilityCompanySchema), updateFacilityCompanyController);

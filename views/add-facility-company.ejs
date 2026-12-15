@@ -1,0 +1,336 @@
+<link rel="stylesheet" href="/css/add-facility-company.css" />
+
+<%
+  const formatDocType = (val) =>
+    String(val || '')
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+%>
+
+<header class="page-topbar">
+  <a href="/facility" class="back-header-link">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="15 18 9 12 15 6"></polyline>
+    </svg>
+    <span>Add Facility Company</span>
+  </a>
+</header>
+
+<section class="company-detail-card">
+  <h2 class="card-title">Company Detail</h2>
+
+  <div id="facility-form-alert" class="form-alert" hidden></div>
+
+  <form id="add-facility-form" novalidate>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="company_name" class="form-label">Company Name</label>
+        <input
+          type="text"
+          id="company_name"
+          name="company_name"
+          class="form-control"
+          placeholder="Enter Company Name"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="contact_person" class="form-label">Contact Person</label>
+        <input
+          type="text"
+          id="contact_person"
+          name="contact_person"
+          class="form-control"
+          placeholder="Enter"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="email" class="form-label">Email</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="form-control"
+          placeholder="Enter"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="phone_number" class="form-label">Phone Number</label>
+        <input
+          type="text"
+          id="phone_number"
+          name="phone_number"
+          class="form-control"
+          placeholder="Enter"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="address" class="form-label">Address</label>
+        <input
+          type="text"
+          id="address"
+          name="address"
+          class="form-control"
+          placeholder="Enter"
+        />
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Assigned Properties</label>
+        <div class="prop-dropdown" id="properties-dropdown">
+          <button type="button" id="properties-trigger" class="form-control prop-trigger is-placeholder">
+            <span id="properties-trigger-text">Select</span>
+            <svg class="prop-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+
+          <div id="properties-menu" class="prop-menu" hidden>
+            <% if (properties && properties.length > 0) { %>
+              <% properties.forEach((prop) => { %>
+                <label class="prop-option">
+                  <input type="checkbox" class="property-checkbox" value="<%= prop.id %>" data-name="<%= prop.property_name %>" />
+                  <span><%= prop.property_name %></span>
+                </label>
+              <% }) %>
+            <% } else { %>
+              <div class="prop-empty">No properties available</div>
+            <% } %>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="contract_start_date" class="form-label">Contract Start Date</label>
+        <input
+          type="date"
+          id="contract_start_date"
+          name="contract_start_date"
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="contract_end_date" class="form-label">Contract End Date</label>
+        <input
+          type="date"
+          id="contract_end_date"
+          name="contract_end_date"
+          class="form-control"
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="document_type" class="form-label">Upload Document</label>
+        <select id="document_type" name="document_type" class="form-control is-empty">
+          <option value="">Select Document</option>
+          <% documentTypes.forEach((docType) => { %>
+            <option value="<%= docType %>"><%= formatDocType(docType) %></option>
+          <% }) %>
+        </select>
+
+        <div id="doc-dropzone" class="dropzone">
+          <p class="dropzone-title">Drag &amp; drop OR click to browse</p>
+          <p class="dropzone-meta">Supported formats: PDF, JPG, PNG<br />Max size: 10 MB</p>
+          <input type="file" id="document_file" accept=".pdf,.jpg,.jpeg,.png" hidden />
+        </div>
+
+        <div id="doc-selected" class="doc-selected" hidden>
+          <span id="doc-selected-name"></span>
+          <button type="button" id="doc-remove-btn" class="doc-remove-btn">Remove</button>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="scope_of_work" class="form-label">Notes / Scope of Work</label>
+        <textarea
+          id="scope_of_work"
+          name="scope_of_work"
+          class="form-control form-textarea"
+          placeholder="Describe"
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="form-actions">
+      <a href="/facility" class="btn-back">Back</a>
+      <button type="submit" id="save-company-btn" class="btn-save">Save</button>
+    </div>
+  </form>
+</section>
+
+<script>
+  const form = document.getElementById('add-facility-form');
+  const alertBox = document.getElementById('facility-form-alert');
+  const saveBtn = document.getElementById('save-company-btn');
+
+  const propDropdown = document.getElementById('properties-dropdown');
+  const propTrigger = document.getElementById('properties-trigger');
+  const propTriggerText = document.getElementById('properties-trigger-text');
+  const propMenu = document.getElementById('properties-menu');
+  const propCheckboxes = document.querySelectorAll('.property-checkbox');
+
+  const docTypeSelect = document.getElementById('document_type');
+  const dropzone = document.getElementById('doc-dropzone');
+  const fileInput = document.getElementById('document_file');
+  const docSelected = document.getElementById('doc-selected');
+  const docSelectedName = document.getElementById('doc-selected-name');
+  const docRemoveBtn = document.getElementById('doc-remove-btn');
+
+  let selectedFile = null;
+
+  const showError = (message) => {
+    alertBox.textContent = message;
+    alertBox.hidden = false;
+  };
+
+  const clearError = () => {
+    alertBox.textContent = '';
+    alertBox.hidden = true;
+  };
+
+  const updateSelectedPropertiesText = () => {
+    const selected = Array.from(propCheckboxes)
+      .filter((cb) => cb.checked)
+      .map((cb) => cb.dataset.name);
+
+    if (selected.length === 0) {
+      propTriggerText.textContent = 'Select';
+      propTrigger.classList.add('is-placeholder');
+    } else if (selected.length <= 2) {
+      propTriggerText.textContent = selected.join(', ');
+      propTrigger.classList.remove('is-placeholder');
+    } else {
+      propTriggerText.textContent = `${selected.length} properties selected`;
+      propTrigger.classList.remove('is-placeholder');
+    }
+  };
+
+  propTrigger.addEventListener('click', () => {
+    const willOpen = propMenu.hidden;
+    propMenu.hidden = !willOpen;
+    propDropdown.classList.toggle('is-open', willOpen);
+  });
+
+  propCheckboxes.forEach((cb) => {
+    cb.addEventListener('change', updateSelectedPropertiesText);
+  });
+
+  document.addEventListener('click', (event) => {
+    if (!propDropdown.contains(event.target)) {
+      propMenu.hidden = true;
+      propDropdown.classList.remove('is-open');
+    }
+  });
+
+  docTypeSelect.addEventListener('change', () => {
+    docTypeSelect.classList.toggle('is-empty', !docTypeSelect.value);
+  });
+
+  const setDocumentFile = (file) => {
+    if (!file) return;
+    const allowedTypes = ['application/pdf', 'image/jpeg', 'image/png'];
+    if (!allowedTypes.includes(file.type)) {
+      return showError('Document must be a PDF, JPG, or PNG file.');
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      return showError('Document size must be 10 MB or less.');
+    }
+    clearError();
+    selectedFile = file;
+    docSelectedName.textContent = file.name;
+    docSelected.hidden = false;
+  };
+
+  dropzone.addEventListener('click', () => fileInput.click());
+
+  dropzone.addEventListener('dragover', (event) => {
+    event.preventDefault();
+    dropzone.classList.add('is-dragover');
+  });
+
+  dropzone.addEventListener('dragleave', () => {
+    dropzone.classList.remove('is-dragover');
+  });
+
+  dropzone.addEventListener('drop', (event) => {
+    event.preventDefault();
+    dropzone.classList.remove('is-dragover');
+    if (event.dataTransfer.files[0]) {
+      setDocumentFile(event.dataTransfer.files[0]);
+    }
+  });
+
+  fileInput.addEventListener('change', () => {
+    if (fileInput.files[0]) {
+      setDocumentFile(fileInput.files[0]);
+    }
+  });
+
+  docRemoveBtn.addEventListener('click', () => {
+    selectedFile = null;
+    fileInput.value = '';
+    docSelectedName.textContent = '';
+    docSelected.hidden = true;
+  });
+
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    clearError();
+
+    const companyName = document.getElementById('company_name').value.trim();
+    if (!companyName) {
+      return showError('Company Name is required.');
+    }
+
+    const selectedPropertyIds = Array.from(propCheckboxes)
+      .filter((cb) => cb.checked)
+      .map((cb) => Number(cb.value));
+
+    const contractStartDate = document.getElementById('contract_start_date').value;
+    const contractEndDate = document.getElementById('contract_end_date').value;
+    const documentType = docTypeSelect.value;
+
+    if (selectedPropertyIds.length > 0 && !contractStartDate) {
+      return showError('Contract Start Date is required when assigning properties.');
+    }
+
+    if (selectedFile && !documentType) {
+      return showError('Please select a Document Type for the uploaded file.');
+    }
+
+    const formData = new FormData();
+    formData.append('company_name', companyName);
+
+    const optionalFields = ['contact_person', 'email', 'phone_number', 'address', 'scope_of_work'];
+    optionalFields.forEach((fieldId) => {
+      const value = document.getElementById(fieldId).value.trim();
+      if (value) formData.append(fieldId, value);
+    });
+
+    if (selectedPropertyIds.length > 0) {
+      formData.append('property_ids', JSON.stringify(selectedPropertyIds));
+    }
+    if (contractStartDate) formData.append('contract_start_date', contractStartDate);
+    if (contractEndDate) formData.append('contract_end_date', contractEndDate);
+    if (documentType) formData.append('document_type', documentType);
+    if (selectedFile) formData.append('document', selectedFile);
+
+    saveBtn.disabled = true;
+    saveBtn.textContent = 'Saving...';
+
+    try {
+      await axios.post('/api/v1/facility-companies', formData);
+      window.location.href = '/facility';
+    } catch (error) {
+      const data = error.response?.data;
+      showError(data?.error?.[0] || data?.message || 'Unable to save facility company.');
+      saveBtn.disabled = false;
+      saveBtn.textContent = 'Save';
+    }
+  });
+</script>

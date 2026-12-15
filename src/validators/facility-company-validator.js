@@ -8,7 +8,11 @@ const baseFacilityCompanySchema = z.object({
     company_name: z.string().trim().min(2, 'Company name is required').max(150),
     contact_person: z.string().trim().optional(),
     email: z.string().trim().email('Invalid email address').optional(),
-    phone_number: z.string().trim().optional(),
+    phone_number: z
+        .string()
+        .trim()
+        .regex(/^\d{10}$/, 'Phone number must be 10 digits')
+        .optional(),
     address: z.string().trim().optional(),
     scope_of_work: z.string().trim().optional(),
     status: z.enum(Object.values(FACILITY_COMPANIES_STATUS)).optional(),

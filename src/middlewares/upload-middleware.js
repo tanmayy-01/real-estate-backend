@@ -11,8 +11,10 @@ const { AppError } = require('../utils');
 
 const DEVELOPER_UPLOAD_DIR = path.join(__dirname, '..', '..', 'public', 'uploads', 'developers');
 const PROPERTY_UPLOAD_DIR = path.join(__dirname, '..', '..', 'public', 'uploads', 'properties');
+const FACILITY_UPLOAD_DIR = path.join(__dirname, '..', '..', 'public', 'uploads', 'facility-companies');
 fs.mkdirSync(DEVELOPER_UPLOAD_DIR, { recursive: true });
 fs.mkdirSync(PROPERTY_UPLOAD_DIR, { recursive: true });
+fs.mkdirSync(FACILITY_UPLOAD_DIR, { recursive: true });
 
 const DOC_MIME_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/png']);
 const PHOTO_MIME_TYPES = new Set(['image/jpeg', 'image/png']);
@@ -78,6 +80,12 @@ const propertyUpload = multer({
     fileFilter: propertyFileFilter,
     limits: { fileSize: MAX_MEDIA_FILE_SIZE_BYTES },
 }).any();
+
+const facilityDocUpload = multer({
+    storage: createDiskStorage(FACILITY_UPLOAD_DIR),
+    fileFilter,
+    limits: { fileSize: MAX_FILE_SIZE_BYTES },
+}).single('document');
 
 const uploadDeveloperFiles = (req, res, next) => {
     if (!req.is('multipart/form-data')) {
@@ -187,7 +195,32 @@ const uploadPropertyFiles = (req, res, next) => {
     });
 };
 
+const uploadFacilityCompanyFile = (req, res, next) => {
+    if (!req.is('multipart/form-data')) {
+        return next();
+    }
+
+    facilityDocUpload(req, res, (err) => {
+        if (err) return next(err);
+
+        if (req.file) {
+            req.body.file_url = `/uploads/facility-companies/${req.file.filename}`;
+        }
+
+        if (typeof req.body.property_ids === 'string') {
+            try {
+                req.body.property_ids = JSON.parse(req.body.property_ids);
+            } catch {
+                req.body.property_ids = req.body.property_ids ? [req.body.property_ids] : [];
+            }
+        }
+
+        next();
+    });
+};
+
 module.exports = {
     uploadDeveloperFiles,
     uploadPropertyFiles,
+    uploadFacilityCompanyFile,
 };
