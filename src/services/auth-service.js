@@ -1,3 +1,4 @@
+const { Op } = require('sequelize');
 const { sequelize } = require('../models');
 const { STATUS_CODES, OTP_PURPOSES, USER_ROLES } = require('../constants');
 const { Logger } = require('../config');
@@ -347,6 +348,69 @@ class AuthService {
         return {
             email: user.email,
         };
+    }
+
+    async getProfile(userId) {
+        const user = await this.userRepository.findByIdWithRoles(userId);
+        if (!user) {
+            throw new AppError('User not found', STATUS_CODES.NOT_FOUND);
+        }
+
+        const roles = (user.roles || []).map((r) => r.name);
+        return {
+            ...this._sanitizeUser(user, roles),
+            developerProfile: user.developerProfile || null,
+        };
+    }
+
+    async updateProfile(userId, { full_name, email, phone_number, avatar_url }) {
+        const user = await this.userRepository.findByIdWithRoles(userId);
+        if (!user) {
+            throw new AppError('User not found', STATUS_CODES.NOT_FOUND);
+        }
+
+        const conflict = await this.userRepository.findOne({
+            where: {
+                id: { [Op.ne]: userId },
+                [Op.or]: [{ email }, { phone_number }],
+            },
+        });
+        if (conflict) {
+            throw new AppError(
+                'Email or phone number is already in use',
+                STATUS_CODES.CONFLICT
+            );
+        }
+
+        const updates = { full_name, email, phone_number };
+        if (avatar_url) {
+            updates.avatar_url = avatar_url;
+        }
+
+        await this.userRepository.update(userId, updates);
+        const updated = await this.userRepository.findByIdWithRoles(userId);
+        const roles = (updated.roles || []).map((r) => r.name);
+        return this._sanitizeUser(updated, roles);
+    }
+
+    async changePassword(userId, { current_password, new_password }) {
+        const user = await this.userRepository.findById(userId);
+        if (!user) {
+            throw new AppError('User not found', STATUS_CODES.NOT_FOUND);
+        }
+
+        const isValid = await comparePassword(current_password, user.password_hash);
+        if (!isValid) {
+            throw new AppError('Current password is incorrect', STATUS_CODES.UNAUTHORIZED);
+        }
+
+        const passwordHash = await hashPassword(new_password);
+        await this.userRepository.update(userId, {
+            password_hash: passwordHash,
+            must_change_password: false,
+        });
+
+        return { id: user.id };
     }
 }
 

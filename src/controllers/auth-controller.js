@@ -118,6 +118,36 @@ const resetPassword = async (req, res, next) => {
     }
 };
 
+const updateProfile = async (req, res, next) => {
+    try {
+        const user = await authService.updateProfile(req.user.id, req.body);
+        if (req.session?.user) {
+            req.session.user = {
+                ...req.session.user,
+                full_name: user.full_name,
+                email: user.email,
+            };
+            await new Promise((resolve) => req.session.save(() => resolve()));
+        }
+        return res
+            .status(STATUS_CODES.OK)
+            .json(successResponse('Profile updated successfully', user));
+    } catch (error) {
+        next(error);
+    }
+};
+
+const changePassword = async (req, res, next) => {
+    try {
+        const result = await authService.changePassword(req.user.id, req.body);
+        return res
+            .status(STATUS_CODES.OK)
+            .json(successResponse('Password changed successfully', result));
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     signup,
     verifyOtp,
@@ -125,4 +155,6 @@ module.exports = {
     login,
     logout,
     resetPassword,
+    updateProfile,
+    changePassword,
 };

@@ -1,0 +1,348 @@
+.header-title {
+  font-size: 1.3rem;
+  font-weight: 500;
+  padding: 0 12px 20px;
+}
+
+.account-tabs {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.account-tab-btn {
+  height: 40px;
+  padding: 0 22px;
+  border-radius: 10px;
+  border: none;
+  background: #f5f3ff;
+  color: #6b7280;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.account-tab-btn.is-active {
+  background: #7c5dfa;
+  color: #ffffff;
+  box-shadow: 0 6px 16px rgba(124, 93, 250, 0.22);
+}
+
+.account-card {
+  background: #ffffff;
+  border-radius: 18px;
+  padding: 28px;
+  border: 1px solid #f1f5f9;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+}
+
+.account-card[hidden] {
+  display: none;
+}
+
+.account-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+
+.account-card-title {
+  font-size: 1.15rem;
+  font-weight: 500;
+  color: #18181b;
+}
+
+.account-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.btn-edit-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  border: none;
+  background: #facc15;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.btn-edit-icon:hover {
+  background: #eab308;
+}
+
+.btn-edit-icon svg {
+  width: 17px;
+  height: 17px;
+}
+
+.btn-change-password {
+  height: 38px;
+  padding: 0 18px;
+  border-radius: 10px;
+  border: none;
+  background: #f97316;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.btn-change-password:hover {
+  background: #ea580c;
+}
+
+.btn-change-password svg {
+  width: 15px;
+  height: 15px;
+}
+
+.photo-section {
+  margin-bottom: 28px;
+}
+
+.section-heading {
+  font-size: 15px;
+  font-weight: 500;
+  color: #18181b;
+  margin-bottom: 4px;
+}
+
+.section-subtitle {
+  font-size: 12px;
+  color: #9ca3af;
+  margin-bottom: 18px;
+}
+
+.avatar-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.profile-avatar {
+  width: 92px;
+  height: 92px;
+  border-radius: 50%;
+  background: #ede9fe;
+  color: #7c5dfa;
+  font-size: 26px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  border: 2px solid #f1f5f9;
+}
+
+.profile-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.btn-upload-photo {
+  background: none;
+  border: none;
+  color: #7c5dfa;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-upload-photo[hidden] {
+  display: none;
+}
+
+.basic-info-heading {
+  margin-bottom: 18px;
+}
+
+.account-alert {
+  border-radius: 10px;
+  padding: 12px 16px;
+  font-size: 13px;
+  margin-bottom: 16px;
+}
+
+.account-alert.is-error {
+  background: #fef2f2;
+  color: #dc2626;
+  border: 1px solid #fecaca;
+}
+
+.account-alert.is-success {
+  background: #f0fdf4;
+  color: #16a34a;
+  border: 1px solid #bbf7d0;
+}
+
+.info-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.info-row {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  align-items: center;
+  gap: 16px;
+}
+
+.info-label {
+  font-size: 14px;
+  color: #4b5563;
+}
+
+.info-input {
+  width: 100%;
+  height: 44px;
+  padding: 0 16px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #18181b;
+  background: #ffffff;
+  outline: none;
+}
+
+.info-input[readonly] {
+  background: #ffffff;
+  color: #4b5563;
+  cursor: default;
+}
+
+.info-input:not([readonly]):focus {
+  border-color: #7c5dfa;
+  box-shadow: 0 0 0 3px rgba(124, 93, 250, 0.12);
+}
+
+.edit-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.edit-actions[hidden] {
+  display: none;
+}
+
+.btn-cancel,
+.btn-save {
+  height: 42px;
+  padding: 0 24px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-cancel {
+  background: #ffffff;
+  color: #6b7280;
+  border: 1px solid #d1d5db;
+}
+
+.btn-save {
+  background: #7c5dfa;
+  color: #ffffff;
+  border: none;
+}
+
+.btn-save:hover {
+  background: #6c47ff;
+}
+
+.btn-save:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.business-placeholder {
+  font-size: 14px;
+  color: #6b7280;
+  padding: 24px 0;
+}
+
+/* Change Password Modal */
+.password-modal-card {
+  width: 460px;
+  max-width: 100%;
+  background: #ffffff;
+  border-radius: 20px;
+  padding: 26px;
+  box-shadow: 0 20px 45px rgba(15, 23, 42, 0.16);
+}
+
+.password-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 18px;
+}
+
+.password-modal-header h3 {
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #18181b;
+}
+
+.modal-close-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: none;
+  background: #9ca3af;
+  color: #ffffff;
+  font-size: 18px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.password-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.password-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.password-field label {
+  font-size: 13px;
+  font-weight: 500;
+  color: #18181b;
+}
+
+@media (max-width: 768px) {
+  .info-row {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}

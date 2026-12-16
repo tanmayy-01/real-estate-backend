@@ -1,0 +1,351 @@
+<link rel="stylesheet" href="/css/account.css" />
+
+<%
+  const getInitials = (name) => {
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'U';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  };
+%>
+
+<header class="topbar">
+  <div class="header-title">Account</div>
+</header>
+
+<div class="account-tabs" role="tablist">
+  <button type="button" class="account-tab-btn is-active" data-tab="profile">Profile Information</button>
+  <button type="button" class="account-tab-btn" data-tab="business">Business Details</button>
+</div>
+
+<!-- Profile Information Tab -->
+<section id="tab-profile" class="account-card">
+  <div class="account-card-header">
+    <h2 class="account-card-title">Profile Information</h2>
+
+    <div class="account-header-actions">
+      <button type="button" id="edit-profile-btn" class="btn-edit-icon" title="Edit Profile" aria-label="Edit Profile">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+      </button>
+
+      <button type="button" id="open-password-modal-btn" class="btn-change-password">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>Change Password</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="profile-alert" class="account-alert" hidden></div>
+
+  <form id="profile-info-form" novalidate>
+    <div class="photo-section">
+      <h3 class="section-heading">Profile Photo / Logo</h3>
+      <p class="section-subtitle">Upload clear profile image or logo</p>
+
+      <div class="avatar-wrap">
+        <div id="profile-avatar-box" class="profile-avatar" data-initials="<%= getInitials(user.full_name) %>" data-avatar="<%= user.avatar_url || '' %>">
+          <% if (user.avatar_url) { %>
+            <img src="<%= user.avatar_url %>" alt="<%= user.full_name %>" />
+          <% } else { %>
+            <span><%= getInitials(user.full_name) %></span>
+          <% } %>
+        </div>
+
+        <input type="file" id="profile_photo_input" accept=".jpg,.jpeg,.png" hidden />
+        <button type="button" id="change-photo-btn" class="btn-upload-photo" hidden>Change Photo</button>
+      </div>
+    </div>
+
+    <h3 class="section-heading basic-info-heading">Basic Information</h3>
+
+    <div class="info-rows">
+      <div class="info-row">
+        <label for="full_name" class="info-label">Full Name</label>
+        <input
+          type="text"
+          id="full_name"
+          name="full_name"
+          class="info-input"
+          value="<%= user.full_name || '' %>"
+          data-original="<%= user.full_name || '' %>"
+          readonly
+        />
+      </div>
+
+      <div class="info-row">
+        <label for="email" class="info-label">Email Address</label>
+        <input
+          type="email"
+          id="email"
+          name="email"
+          class="info-input"
+          value="<%= user.email || '' %>"
+          data-original="<%= user.email || '' %>"
+          readonly
+        />
+      </div>
+
+      <div class="info-row">
+        <label for="phone_number" class="info-label">Phone Number</label>
+        <input
+          type="text"
+          id="phone_number"
+          name="phone_number"
+          class="info-input"
+          value="<%= user.phone_number || '' %>"
+          data-original="<%= user.phone_number || '' %>"
+          readonly
+        />
+      </div>
+    </div>
+
+    <div id="profile-edit-actions" class="edit-actions" hidden>
+      <button type="button" id="cancel-profile-btn" class="btn-cancel">Cancel</button>
+      <button type="submit" id="save-profile-btn" class="btn-save">Save Changes</button>
+    </div>
+  </form>
+</section>
+
+<!-- Business Details Tab -->
+<section id="tab-business" class="account-card" hidden>
+  <h2 class="account-card-title">Business Details</h2>
+  <p class="business-placeholder">Business Details section will be added here.</p>
+</section>
+
+<!-- Change Password Modal -->
+<div id="change-password-modal" class="modal-overlay" hidden>
+  <div class="password-modal-card" role="dialog" aria-modal="true" aria-labelledby="change-password-title">
+    <div class="password-modal-header">
+      <h3 id="change-password-title">Change Password</h3>
+      <button type="button" id="close-password-modal" class="modal-close-btn" aria-label="Close modal">&times;</button>
+    </div>
+
+    <div id="password-alert" class="account-alert is-error" hidden></div>
+
+    <form id="change-password-form" class="password-form" novalidate>
+      <div class="password-field">
+        <label for="current_password">Current Password</label>
+        <input type="password" id="current_password" class="info-input" placeholder="Enter current password" required />
+      </div>
+
+      <div class="password-field">
+        <label for="new_password">New Password</label>
+        <input type="password" id="new_password" class="info-input" placeholder="Enter new password" required />
+      </div>
+
+      <div class="password-field">
+        <label for="confirm_password">Confirm Password</label>
+        <input type="password" id="confirm_password" class="info-input" placeholder="Confirm new password" required />
+      </div>
+
+      <div class="edit-actions">
+        <button type="button" id="cancel-password-btn" class="btn-cancel">Cancel</button>
+        <button type="submit" id="submit-password-btn" class="btn-save">Update Password</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  // Tab switching (Profile Information / Business Details)
+  const tabButtons = document.querySelectorAll('.account-tab-btn');
+  const tabPanels = {
+    profile: document.getElementById('tab-profile'),
+    business: document.getElementById('tab-business'),
+  };
+
+  tabButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      tabButtons.forEach((b) => b.classList.toggle('is-active', b === btn));
+      Object.keys(tabPanels).forEach((key) => {
+        tabPanels[key].hidden = key !== target;
+      });
+    });
+  });
+
+  // Profile edit mode
+  const profileForm = document.getElementById('profile-info-form');
+  const profileAlert = document.getElementById('profile-alert');
+  const editProfileBtn = document.getElementById('edit-profile-btn');
+  const cancelProfileBtn = document.getElementById('cancel-profile-btn');
+  const saveProfileBtn = document.getElementById('save-profile-btn');
+  const editActions = document.getElementById('profile-edit-actions');
+  const changePhotoBtn = document.getElementById('change-photo-btn');
+  const photoInput = document.getElementById('profile_photo_input');
+  const avatarBox = document.getElementById('profile-avatar-box');
+  const infoInputs = profileForm.querySelectorAll('.info-input');
+
+  let selectedPhoto = null;
+
+  const showProfileAlert = (msg, type = 'error') => {
+    profileAlert.textContent = msg;
+    profileAlert.className = `account-alert ${type === 'success' ? 'is-success' : 'is-error'}`;
+    profileAlert.hidden = false;
+  };
+
+  const resetAvatarPreview = () => {
+    const originalUrl = avatarBox.dataset.avatar;
+    const initials = avatarBox.dataset.initials || 'U';
+    if (originalUrl) {
+      avatarBox.innerHTML = `<img src="${originalUrl}" alt="Profile" />`;
+    } else {
+      avatarBox.innerHTML = `<span>${initials}</span>`;
+    }
+  };
+
+  const setEditMode = (editing) => {
+    infoInputs.forEach((input) => {
+      input.readOnly = !editing;
+    });
+    editActions.hidden = !editing;
+    changePhotoBtn.hidden = !editing;
+    editProfileBtn.hidden = editing;
+  };
+
+  editProfileBtn.addEventListener('click', () => {
+    profileAlert.hidden = true;
+    setEditMode(true);
+    document.getElementById('full_name').focus();
+  });
+
+  cancelProfileBtn.addEventListener('click', () => {
+    infoInputs.forEach((input) => {
+      input.value = input.dataset.original || '';
+    });
+    selectedPhoto = null;
+    photoInput.value = '';
+    resetAvatarPreview();
+    profileAlert.hidden = true;
+    setEditMode(false);
+  });
+
+  changePhotoBtn.addEventListener('click', () => photoInput.click());
+
+  photoInput.addEventListener('change', () => {
+    const file = photoInput.files[0];
+    if (!file) return;
+    if (!['image/jpeg', 'image/png'].includes(file.type)) {
+      photoInput.value = '';
+      return showProfileAlert('Profile photo must be a JPG or PNG image.');
+    }
+    selectedPhoto = file;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      avatarBox.innerHTML = `<img src="${e.target.result}" alt="Preview" />`;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  profileForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    profileAlert.hidden = true;
+
+    const fullName = document.getElementById('full_name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const phone = document.getElementById('phone_number').value.trim();
+
+    if (!fullName || !email || !phone) {
+      return showProfileAlert('Full Name, Email Address, and Phone Number are required.');
+    }
+
+    const formData = new FormData();
+    formData.append('full_name', fullName);
+    formData.append('email', email);
+    formData.append('phone_number', phone);
+    if (selectedPhoto) {
+      formData.append('profile_photo', selectedPhoto);
+    }
+
+    saveProfileBtn.disabled = true;
+    saveProfileBtn.textContent = 'Saving...';
+
+    try {
+      const { data } = await axios.put('/api/v1/auth/profile', formData);
+      const updated = data?.data || {};
+      document.getElementById('full_name').dataset.original = updated.full_name || fullName;
+      document.getElementById('email').dataset.original = updated.email || email;
+      document.getElementById('phone_number').dataset.original = updated.phone_number || phone;
+      if (updated.avatar_url) {
+        avatarBox.dataset.avatar = updated.avatar_url;
+      }
+      selectedPhoto = null;
+      photoInput.value = '';
+      setEditMode(false);
+      showProfileAlert('Profile updated successfully.', 'success');
+    } catch (error) {
+      const resData = error.response?.data;
+      showProfileAlert(resData?.error?.[0] || resData?.message || 'Unable to update profile.');
+    } finally {
+      saveProfileBtn.disabled = false;
+      saveProfileBtn.textContent = 'Save Changes';
+    }
+  });
+
+  // Change password modal
+  const passwordModal = document.getElementById('change-password-modal');
+  const openPasswordBtn = document.getElementById('open-password-modal-btn');
+  const closePasswordBtn = document.getElementById('close-password-modal');
+  const cancelPasswordBtn = document.getElementById('cancel-password-btn');
+  const passwordForm = document.getElementById('change-password-form');
+  const passwordAlert = document.getElementById('password-alert');
+  const submitPasswordBtn = document.getElementById('submit-password-btn');
+
+  const closePasswordModal = () => {
+    passwordModal.hidden = true;
+    passwordForm.reset();
+    passwordAlert.hidden = true;
+  };
+
+  openPasswordBtn.addEventListener('click', () => {
+    passwordAlert.hidden = true;
+    passwordModal.hidden = false;
+  });
+
+  closePasswordBtn.addEventListener('click', closePasswordModal);
+  cancelPasswordBtn.addEventListener('click', closePasswordModal);
+  passwordModal.addEventListener('click', (event) => {
+    if (event.target === passwordModal) closePasswordModal();
+  });
+
+  passwordForm.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    passwordAlert.hidden = true;
+
+    const current_password = document.getElementById('current_password').value;
+    const new_password = document.getElementById('new_password').value;
+    const confirm_password = document.getElementById('confirm_password').value;
+
+    if (!current_password || !new_password || !confirm_password) {
+      passwordAlert.textContent = 'All password fields are required.';
+      passwordAlert.hidden = false;
+      return;
+    }
+
+    submitPasswordBtn.disabled = true;
+    submitPasswordBtn.textContent = 'Updating...';
+
+    try {
+      await axios.put('/api/v1/auth/change-password', {
+        current_password,
+        new_password,
+        confirm_password,
+      });
+      closePasswordModal();
+      showProfileAlert('Password changed successfully.', 'success');
+    } catch (error) {
+      const resData = error.response?.data;
+      passwordAlert.textContent = resData?.error?.[0] || resData?.message || 'Unable to change password.';
+      passwordAlert.hidden = false;
+    } finally {
+      submitPasswordBtn.disabled = false;
+      submitPasswordBtn.textContent = 'Update Password';
+    }
+  });
+</script>

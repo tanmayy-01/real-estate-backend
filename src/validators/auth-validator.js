@@ -16,7 +16,7 @@ const emailSchema = z
 const phoneSchema = z
     .string()
     .trim()
-    .regex(/^\+?[0-9\s-]{7,20}$/, 'Invalid phone number format');
+    .regex(/^[0-9]{10}$/, 'Invalid phone number format');
 
 const passwordSchema = z
     .string()
@@ -99,10 +99,36 @@ const resetPasswordSchema = z
         message: 'New password and confirm password do not match',
     });
 
+const updateProfileSchema = z.object({
+    full_name: z
+        .string()
+        .trim()
+        .min(2, 'Full name must be at least 2 characters')
+        .max(120, 'Full name must be at most 120 characters'),
+    email: emailSchema,
+    phone_number: phoneSchema,
+    avatar_url: z.preprocess(emptyToUndefined, z.string().trim().optional()),
+});
+
+const changePasswordSchema = z
+    .object({
+        current_password: z.string().min(1, 'Current password is required'),
+        new_password: passwordSchema,
+        confirm_password: z
+            .string()
+            .min(1, 'Confirm password is required'),
+    })
+    .refine((data) => data.new_password === data.confirm_password, {
+        path: ['confirm_password'],
+        message: 'New password and confirm password do not match',
+    });
+
 module.exports = {
     signupSchema,
     verifyOtpSchema,
     resendOtpSchema,
     loginSchema,
     resetPasswordSchema,
+    updateProfileSchema,
+    changePasswordSchema,
 };

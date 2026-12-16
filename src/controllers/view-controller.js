@@ -12,6 +12,7 @@ const {
     FACILITY_COMPANIES_DOCUMENT_TYPES,
 } = require('../constants');
 const {
+    AuthService,
     DeveloperService,
     getPropertyCountService,
     getAllPropertiesService,
@@ -21,6 +22,7 @@ const {
     getFacilityCompanyByIdService,
 } = require('../services');
 
+const authService = new AuthService();
 const developerService = new DeveloperService();
 
 const ONBOARDING_ROUTES = {
@@ -324,6 +326,23 @@ const renderEditFacilityCompany = async (req, res, next) => {
     }
 };
 
+const renderAccount = async (req, res, next) => {
+    try {
+        if (await redirectToDeveloperStep(req, res)) return;
+
+        const profile = await authService.getProfile(req.user.id);
+        return res.render('account', {
+            layout: 'layouts/app',
+            pageTitle: 'Real Estate - Account',
+            activePage: 'account',
+            user: profile,
+            developerProfile: profile.developerProfile || null,
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     renderHome,
     renderLogin,
@@ -341,4 +360,5 @@ module.exports = {
     renderFacilityCompanies,
     renderAddFacilityCompany,
     renderEditFacilityCompany,
+    renderAccount,
 };
