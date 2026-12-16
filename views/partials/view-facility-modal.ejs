@@ -1,0 +1,59 @@
+<div id="view-facility-modal" class="modal-overlay" hidden>
+  <div class="view-facility-card" role="dialog" aria-modal="true" aria-labelledby="view-facility-name">
+    <div class="view-facility-banner">
+      <button type="button" id="close-view-facility-modal" class="view-facility-close" aria-label="Close modal">&times;</button>
+    </div>
+
+    <div class="view-facility-body">
+      <div id="view-facility-avatar" class="view-facility-avatar">FC</div>
+
+      <div class="view-facility-header">
+        <h2 id="view-facility-name" class="view-facility-name">-</h2>
+        <p class="view-facility-contact">Contact Person: <span id="view-facility-contact">-</span></p>
+      </div>
+
+      <div class="view-facility-info-bar">
+        <div class="info-bar-item">
+          <span class="info-bar-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+            </svg>
+          </span>
+          <div>
+            <div id="view-facility-phone" class="info-bar-value">-</div>
+            <div class="info-bar-label">Phone number</div>
+          </div>
+        </div>
+
+        <div class="info-bar-item">
+          <span class="info-bar-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </span>
+          <div>
+            <div id="view-facility-email" class="info-bar-value">-</div>
+            <div class="info-bar-label">Email Address</div>
+          </div>
+        </div>
+
+        <div class="info-bar-item">
+          <span class="info-bar-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="22" y1="2" x2="11" y2="13"></line>
+              <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+            </svg>
+          </span>
+          <div>
+            <div id="view-facility-prop-count" class="info-bar-value">0</div>
+            <div class="info-bar-label">Assigned properties</div>
+          </div>
+        </div>
+      </div>
+
+      <h4 class="view-props-heading">Properties</h4>
+      <div id="view-facility-properties" class="view-props-list"></div>
+    </div>
+  </div>
+</div>

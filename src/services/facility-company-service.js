@@ -15,7 +15,10 @@ const { AppError } = require("../utils");
 
 const COMPANY_INCLUDE = [
   "documents",
-  { association: "properties", include: ["property"] },
+  {
+    association: "properties",
+    include: [{ association: "property", include: ["media"] }],
+  },
 ];
 
 const getOwnedFacilityCompany = async (id, developerId) => {

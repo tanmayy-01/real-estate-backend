@@ -108,7 +108,13 @@
                 <span class="<%= statusClass %>"><%= formatStatus(company.status) %></span>
               </td>
               <td class="action-cell">
-                <a href="/facility/<%= company.id %>" class="action-link action-view">View</a>
+                <button
+                  type="button"
+                  class="action-link action-view"
+                  data-company="<%= JSON.stringify(company) %>"
+                >
+                  View
+                </button>
                 <span class="action-sep">/</span>
                 <a href="/facility/<%= company.id %>/edit" class="action-link action-edit">Edit</a>
                 <span class="action-sep">/</span>
@@ -133,6 +139,8 @@
     </div>
   <% } %>
 </section>
+
+<%- include('partials/view-facility-modal') %>
 
 <script>
   // Simple search & status filter
@@ -159,6 +167,111 @@
 
   searchInput?.addEventListener('input', filterCompanies);
   statusSelect?.addEventListener('change', filterCompanies);
+
+  // View facility company modal
+  const viewModal = document.getElementById('view-facility-modal');
+  const closeViewModalBtn = document.getElementById('close-view-facility-modal');
+  const viewAvatarEl = document.getElementById('view-facility-avatar');
+  const viewNameEl = document.getElementById('view-facility-name');
+  const viewContactEl = document.getElementById('view-facility-contact');
+  const viewPhoneEl = document.getElementById('view-facility-phone');
+  const viewEmailEl = document.getElementById('view-facility-email');
+  const viewPropCountEl = document.getElementById('view-facility-prop-count');
+  const viewPropsEl = document.getElementById('view-facility-properties');
+
+  const escapeHtml = (val) =>
+    String(val ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+
+  const formatLabel = (val) =>
+    String(val || '')
+      .replace(/_/g, ' ')
+      .replace(/\b\w/g, (ch) => ch.toUpperCase());
+
+  const getInitials = (name) => {
+    const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+    if (parts.length === 0) return 'FC';
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[0][0] + parts[1][0]).toUpperCase();
+  };
+
+  const closeViewModal = () => {
+    viewModal.hidden = true;
+  };
+
+  document.querySelectorAll('.action-view').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const company = JSON.parse(btn.dataset.company || '{}');
+      const assigned = Array.isArray(company.properties) ? company.properties : [];
+
+      viewAvatarEl.textContent = getInitials(company.company_name);
+      viewNameEl.textContent = company.company_name || '-';
+      viewContactEl.textContent = company.contact_person || '-';
+      viewPhoneEl.textContent = company.phone_number || '-';
+      viewEmailEl.textContent = company.email || '-';
+      viewPropCountEl.textContent = String(assigned.length);
+
+      const propRows = assigned
+        .map((item) => item.property)
+        .filter(Boolean);
+
+      if (propRows.length === 0) {
+        viewPropsEl.innerHTML = '<p class="view-empty-props">No properties assigned.</p>';
+      } else {
+        viewPropsEl.innerHTML = propRows
+          .map((prop) => {
+            const imageItem = Array.isArray(prop.media)
+              ? prop.media.find((m) => m.media_type === 'image' && m.file_url)
+              : null;
+            const thumb = imageItem ? imageItem.file_url : '/images/defualt-property.png';
+            const addressLine = [prop.address || prop.locality, prop.city, prop.postal_code]
+              .filter(Boolean)
+              .join(', ');
+            const propType = formatLabel(prop.property_type) || '-';
+            const propStatus = formatLabel(prop.property_status) || '-';
+            const statusClass =
+              prop.property_status === 'ready_to_move' ? 'prop-status-green' : 'prop-status-amber';
+
+            return `
+              <div class="view-prop-row">
+                <div class="view-prop-main">
+                  <img
+                    src="${escapeHtml(thumb)}"
+                    alt="${escapeHtml(prop.property_name)}"
+                    class="view-prop-thumb"
+                    onerror="this.onerror=null;this.src='/images/defualt-property.png';"
+                  />
+                  <div class="view-prop-meta">
+                    <div class="view-prop-name">${escapeHtml(prop.property_name)}</div>
+                    <div class="view-prop-address">${escapeHtml(addressLine || '-')}</div>
+                  </div>
+                </div>
+                <div class="view-prop-type">${escapeHtml(propType)}</div>
+                <div class="view-prop-status ${statusClass}">${escapeHtml(propStatus)}</div>
+                <a href="/properties/${encodeURIComponent(prop.id)}" class="btn-view-property">View Property</a>
+              </div>
+            `;
+          })
+          .join('');
+      }
+
+      viewModal.hidden = false;
+    });
+  });
+
+  closeViewModalBtn?.addEventListener('click', closeViewModal);
+  viewModal?.addEventListener('click', (event) => {
+    if (event.target === viewModal) closeViewModal();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && viewModal && !viewModal.hidden) {
+      closeViewModal();
+    }
+  });
 
   // Terminate company confirmation
   document.querySelectorAll('.action-terminate').forEach((btn) => {
