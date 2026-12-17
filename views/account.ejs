@@ -113,9 +113,111 @@
 </section>
 
 <!-- Business Details Tab -->
+<%
+  const dev = typeof developerProfile !== 'undefined' && developerProfile ? developerProfile : null;
+  const expOptions = ['0-2 years', '3-5 years', '6-10 years', '10+ years'];
+  if (dev?.experience_level && !expOptions.includes(dev.experience_level)) {
+    expOptions.unshift(dev.experience_level);
+  }
+%>
 <section id="tab-business" class="account-card" hidden>
-  <h2 class="account-card-title">Business Details</h2>
-  <p class="business-placeholder">Business Details section will be added here.</p>
+  <div class="account-card-header">
+    <h2 class="account-card-title">Business Details</h2>
+
+    <% if (dev) { %>
+      <button type="button" id="edit-business-btn" class="btn-edit-pill">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path>
+          <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path>
+        </svg>
+        <span>Edit</span>
+      </button>
+    <% } %>
+  </div>
+
+  <% if (dev) { %>
+    <div id="business-alert" class="account-alert" hidden></div>
+
+    <form id="business-details-form" novalidate>
+      <div class="info-rows">
+        <div class="info-row">
+          <label for="biz_company_name" class="info-label">Company Name</label>
+          <input
+            type="text"
+            id="biz_company_name"
+            name="company_name"
+            class="info-input biz-input"
+            value="<%= dev.company_name || '' %>"
+            data-original="<%= dev.company_name || '' %>"
+            placeholder="Enter Company Name"
+            readonly
+          />
+        </div>
+
+        <div class="info-row">
+          <label for="biz_type" class="info-label">Type of Developer</label>
+          <select
+            id="biz_type"
+            name="type"
+            class="info-input biz-select"
+            data-original="<%= dev.type || 'individual' %>"
+            disabled
+          >
+            <option value="individual" <%= dev.type === 'individual' ? 'selected' : '' %>>Individual</option>
+            <option value="company" <%= dev.type === 'company' ? 'selected' : '' %>>Company</option>
+          </select>
+        </div>
+
+        <div class="info-row">
+          <label for="biz_registration_number" class="info-label">License / Registration Number</label>
+          <input
+            type="text"
+            id="biz_registration_number"
+            name="registration_number"
+            class="info-input biz-input"
+            value="<%= dev.registration_number || '' %>"
+            data-original="<%= dev.registration_number || '' %>"
+            readonly
+          />
+        </div>
+
+        <div class="info-row">
+          <label for="biz_experience_level" class="info-label">Experience Level</label>
+          <select
+            id="biz_experience_level"
+            name="experience_level"
+            class="info-input biz-select"
+            data-original="<%= dev.experience_level || '' %>"
+            disabled
+          >
+            <% expOptions.forEach((exp) => { %>
+              <option value="<%= exp %>" <%= dev.experience_level === exp ? 'selected' : '' %>><%= exp %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="info-row">
+          <label for="biz_location" class="info-label">Location</label>
+          <input
+            type="text"
+            id="biz_location"
+            name="location"
+            class="info-input biz-input"
+            value="<%= dev.location || '' %>"
+            data-original="<%= dev.location || '' %>"
+            readonly
+          />
+        </div>
+      </div>
+
+      <div id="business-edit-actions" class="edit-actions" hidden>
+        <button type="button" id="cancel-business-btn" class="btn-cancel">Cancel</button>
+        <button type="submit" id="save-business-btn" class="btn-save">Save Changes</button>
+      </div>
+    </form>
+  <% } else { %>
+    <p class="business-placeholder">No business details available for this account.</p>
+  <% } %>
 </section>
 
 <!-- Change Password Modal -->
@@ -348,4 +450,98 @@
       submitPasswordBtn.textContent = 'Update Password';
     }
   });
+
+  // Business details edit mode
+  const businessForm = document.getElementById('business-details-form');
+  if (businessForm) {
+    const businessAlert = document.getElementById('business-alert');
+    const editBusinessBtn = document.getElementById('edit-business-btn');
+    const cancelBusinessBtn = document.getElementById('cancel-business-btn');
+    const saveBusinessBtn = document.getElementById('save-business-btn');
+    const businessActions = document.getElementById('business-edit-actions');
+    const bizInputs = businessForm.querySelectorAll('.biz-input');
+    const bizSelects = businessForm.querySelectorAll('.biz-select');
+
+    const showBusinessAlert = (msg, type = 'error') => {
+      businessAlert.textContent = msg;
+      businessAlert.className = `account-alert ${type === 'success' ? 'is-success' : 'is-error'}`;
+      businessAlert.hidden = false;
+    };
+
+    const setBusinessEditMode = (editing) => {
+      bizInputs.forEach((input) => {
+        input.readOnly = !editing;
+      });
+      bizSelects.forEach((select) => {
+        select.disabled = !editing;
+      });
+      businessActions.hidden = !editing;
+      editBusinessBtn.hidden = editing;
+    };
+
+    editBusinessBtn.addEventListener('click', () => {
+      businessAlert.hidden = true;
+      setBusinessEditMode(true);
+      document.getElementById('biz_company_name').focus();
+    });
+
+    cancelBusinessBtn.addEventListener('click', () => {
+      bizInputs.forEach((input) => {
+        input.value = input.dataset.original || '';
+      });
+      bizSelects.forEach((select) => {
+        select.value = select.dataset.original || '';
+      });
+      businessAlert.hidden = true;
+      setBusinessEditMode(false);
+    });
+
+    businessForm.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      businessAlert.hidden = true;
+
+      const companyName = document.getElementById('biz_company_name').value.trim();
+      const type = document.getElementById('biz_type').value;
+      const registrationNumber = document.getElementById('biz_registration_number').value.trim();
+      const experienceLevel = document.getElementById('biz_experience_level').value;
+      const location = document.getElementById('biz_location').value.trim();
+
+      if (type === 'company' && !companyName) {
+        return showBusinessAlert('Company Name is required when Type of Developer is Company.');
+      }
+      if (!registrationNumber || !experienceLevel || !location) {
+        return showBusinessAlert('License / Registration Number, Experience Level, and Location are required.');
+      }
+
+      saveBusinessBtn.disabled = true;
+      saveBusinessBtn.textContent = 'Saving...';
+
+      try {
+        const { data } = await axios.put('/api/v1/developers/profile', {
+          company_name: companyName || null,
+          type,
+          registration_number: registrationNumber,
+          experience_level: experienceLevel,
+          location,
+        });
+        const updated = data?.data || {};
+        document.getElementById('biz_company_name').dataset.original = updated.company_name || companyName;
+        document.getElementById('biz_type').dataset.original = updated.type || type;
+        document.getElementById('biz_registration_number').dataset.original =
+          updated.registration_number || registrationNumber;
+        document.getElementById('biz_experience_level').dataset.original =
+          updated.experience_level || experienceLevel;
+        document.getElementById('biz_location').dataset.original = updated.location || location;
+
+        setBusinessEditMode(false);
+        showBusinessAlert('Business details updated successfully.', 'success');
+      } catch (error) {
+        const resData = error.response?.data;
+        showBusinessAlert(resData?.error?.[0] || resData?.message || 'Unable to update business details.');
+      } finally {
+        saveBusinessBtn.disabled = false;
+        saveBusinessBtn.textContent = 'Save Changes';
+      }
+    });
+  }
 </script>

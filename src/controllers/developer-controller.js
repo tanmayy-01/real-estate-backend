@@ -59,8 +59,28 @@ const getOnboardingStatus = async (req, res, next) => {
     }
 };
 
+const updateProfessionalInfo = async (req, res, next) => {
+    try {
+        const result = await developerService.updateProfessionalInfo(
+            req.user.id,
+            req.body
+        );
+        return res
+            .status(STATUS_CODES.OK)
+            .json(
+                successResponse(
+                    'Developer business details updated successfully',
+                    result
+                )
+            );
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     submitProfessionalInfo,
+    updateProfessionalInfo,
     uploadDocuments,
     getOnboardingStatus,
 };

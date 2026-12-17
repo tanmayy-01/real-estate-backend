@@ -70,6 +70,29 @@ class DeveloperService {
         };
     }
 
+    async updateProfessionalInfo(userId, data) {
+        await this._ensureVerifiedDeveloper(userId);
+
+        const existingProfile = await this.developerRepository.findByDeveloperId(userId);
+        if (!existingProfile) {
+            throw new AppError(
+                'Developer professional profile not found',
+                STATUS_CODES.NOT_FOUND
+            );
+        }
+
+        return await this.developerRepository.update(userId, {
+            type: data.type,
+            company_name:
+                data.type === COMPANY_TYPES.COMPANY
+                    ? data.company_name
+                    : data.company_name || null,
+            registration_number: data.registration_number,
+            experience_level: data.experience_level,
+            location: data.location,
+        });
+    }
+
     /**
      * Step 4: Upload verification documents (and optional profile photo) for the developer.
      */

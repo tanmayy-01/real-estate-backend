@@ -24,6 +24,12 @@ router.post(
     DeveloperController.submitProfessionalInfo
 );
 
+router.put(
+    '/profile',
+    validateRequest(developerProfileSchema),
+    DeveloperController.updateProfessionalInfo
+);
+
 router.post(
     '/documents',
     uploadDeveloperFiles,
