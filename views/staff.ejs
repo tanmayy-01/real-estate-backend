@@ -453,11 +453,6 @@
     const phone_number = addStaffForm.elements.phone_number.value.trim();
     const staff_role = addStaffForm.elements.staff_role.value;
 
-    if (!full_name) return showAddStaffError('Full Name is required.');
-    if (!email) return showAddStaffError('Email is required.');
-    if (!phone_number) return showAddStaffError('Phone Number is required.');
-    if (!staff_role) return showAddStaffError('Please select a Role.');
-
     const payload = {
       full_name,
       email,
