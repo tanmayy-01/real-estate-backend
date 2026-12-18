@@ -40,7 +40,7 @@
 <div id="form-alert" class="form-alert" hidden></div>
 
 <section class="wizard-card">
-  <form id="add-property-form" data-property="<%= existingProperty ? JSON.stringify(existingProperty) : '' %>" novalidate>
+  <form id="add-property-form" data-user-id="<%= typeof user !== 'undefined' && user ? user.id : '' %>" data-property="<%= existingProperty ? JSON.stringify(existingProperty) : '' %>" novalidate>
     <div class="wizard-step" data-step="1">
       <%- include('partials/add-property/step-1', { options, property: existingProperty }) %>
     </div>
@@ -70,6 +70,7 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script>
   const form = document.getElementById('add-property-form');
+  const currentUserId = form?.dataset.userId ? Number(form.dataset.userId) : null;
   const initialProperty = form?.dataset.property ? JSON.parse(form.dataset.property) : null;
   const isEditMode = Boolean(initialProperty);
   const alertBox = document.getElementById('form-alert');
@@ -87,7 +88,11 @@
     alertBox.hidden = false;
   };
 
+  let currentStep = 1;
+  let isRestoringDraft = false;
+
   const goToStep = (stepNumber) => {
+    currentStep = stepNumber;
     showError('');
     stepPanels.forEach((panel) => {
       panel.hidden = Number(panel.dataset.step) !== stepNumber;
@@ -103,6 +108,10 @@
       const num = Number(line.dataset.stepLine);
       line.classList.toggle('is-done', num < stepNumber);
     });
+
+    if (!isRestoringDraft && typeof saveDraft === 'function') {
+      saveDraft();
+    }
   };
 
   const validateFields = (fields) => {
@@ -231,6 +240,7 @@
         block.dataset.existingUrl = '';
         input.value = '';
         previewGrid.innerHTML = '';
+        saveDraft();
       });
 
       thumb.appendChild(removeBtn);
@@ -285,7 +295,10 @@
       removeBtn.className = 'media-remove-btn';
       removeBtn.title = 'Remove file';
       removeBtn.textContent = '\u00D7';
-      removeBtn.addEventListener('click', () => showFile(null));
+      removeBtn.addEventListener('click', () => {
+        showFile(null);
+        saveDraft();
+      });
 
       thumb.appendChild(removeBtn);
       previewGrid.appendChild(thumb);
@@ -314,6 +327,7 @@
         dt.items.add(file);
         input.files = dt.files;
         showFile(file);
+        saveDraft();
       }
     });
   };
@@ -335,6 +349,7 @@
     block.querySelector('.btn-remove-config').addEventListener('click', () => {
       block.remove();
       refreshConfigHeaders();
+      saveDraft();
     });
 
     configList.appendChild(block);
@@ -346,7 +361,10 @@
   } else {
     addConfigBlock();
   }
-  addConfigBtn?.addEventListener('click', () => addConfigBlock());
+  addConfigBtn?.addEventListener('click', () => {
+    addConfigBlock();
+    saveDraft();
+  });
 
   const validateStep3 = () => {
     const blocks = configList.querySelectorAll('.config-block');
@@ -469,6 +487,7 @@
       const thumb = createMediaThumb(type, item, () => {
         step4Media[type].splice(index, 1);
         renderMediaPreviews(type);
+        saveDraft();
       });
       grid.appendChild(thumb);
     });
@@ -505,6 +524,7 @@
     }
 
     renderMediaPreviews(type);
+    saveDraft();
   };
 
   document.querySelectorAll('.media-dropzone').forEach((zone) => {
@@ -606,6 +626,7 @@
     const card = createDocCard(docType, entry, subtitle, () => {
       delete step5Docs[docType];
       renderDocPreview(docType);
+      saveDraft();
     });
     box.appendChild(card);
   };
@@ -623,6 +644,7 @@
     showError('');
     step5Docs[docType] = { kind: 'file', file };
     renderDocPreview(docType);
+    saveDraft();
   };
 
   if (Array.isArray(initialProperty?.documents)) {
@@ -909,6 +931,7 @@
         window.location.href = `/properties/${initialProperty.id}`;
       } else {
         await axios.post('/api/v1/properties', formData);
+        await clearDraft();
         window.location.href = '/properties';
       }
     } catch (err) {
@@ -933,30 +956,233 @@
   const latInput = document.getElementById('latitude');
   const lngInput = document.getElementById('longitude');
   const coordsLabel = document.getElementById('map-coords');
+  let leafletMap = null;
+  let leafletMarker = null;
+
+  const setMapPin = (latNum, lngNum) => {
+    if (!leafletMap || !Number.isFinite(latNum) || !Number.isFinite(lngNum)) return;
+    leafletMap.setView([latNum, lngNum], 14);
+    if (leafletMarker) {
+      leafletMarker.setLatLng([latNum, lngNum]);
+    } else {
+      leafletMarker = L.marker([latNum, lngNum]).addTo(leafletMap);
+    }
+  };
 
   if (window.L && mapEl) {
     mapEl.textContent = '';
     const initLat = Number(latInput.value);
     const initLng = Number(lngInput.value);
     const hasCoords = Boolean(latInput.value && lngInput.value && Number.isFinite(initLat) && Number.isFinite(initLng));
-    const map = L.map(mapEl).setView(hasCoords ? [initLat, initLng] : [18.5204, 73.8567], hasCoords ? 14 : 11);
+    leafletMap = L.map(mapEl).setView(hasCoords ? [initLat, initLng] : [18.5204, 73.8567], hasCoords ? 14 : 11);
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap',
-    }).addTo(map);
+    }).addTo(leafletMap);
 
-    let marker = hasCoords ? L.marker([initLat, initLng]).addTo(map) : null;
-    map.on('click', (e) => {
+    if (hasCoords) {
+      leafletMarker = L.marker([initLat, initLng]).addTo(leafletMap);
+    }
+    leafletMap.on('click', (e) => {
       const lat = e.latlng.lat.toFixed(6);
       const lng = e.latlng.lng.toFixed(6);
       latInput.value = lat;
       lngInput.value = lng;
       coordsLabel.textContent = `Pinned: ${lat}, ${lng}`;
-
-      if (marker) {
-        marker.setLatLng(e.latlng);
-      } else {
-        marker = L.marker(e.latlng).addTo(map);
-      }
+      setMapPin(e.latlng.lat, e.latlng.lng);
+      saveDraft();
     });
+  }
+
+  const DRAFT_STORAGE_KEY = 'add_property_draft_v1';
+  const DRAFT_DB_NAME = 'add_property_draft_db';
+  const DRAFT_STORE_NAME = 'files';
+  const DRAFT_FIELD_NAMES = [
+    'property_name', 'property_type', 'listing_purpose', 'listing_category',
+    'property_status', 'city', 'state', 'country', 'locality', 'postal_code',
+    'address', 'latitude', 'longitude', 'total_area', 'total_units',
+    'num_towers', 'num_floors', 'starting_price', 'year_built',
+    'builder_name', 'description', 'amenities',
+  ];
+
+  const openDraftDb = () =>
+    new Promise((resolve, reject) => {
+      if (!window.indexedDB) return resolve(null);
+      const req = indexedDB.open(DRAFT_DB_NAME, 1);
+      req.onupgradeneeded = () => {
+        if (!req.result.objectStoreNames.contains(DRAFT_STORE_NAME)) {
+          req.result.createObjectStore(DRAFT_STORE_NAME);
+        }
+      };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    });
+
+  const putDraftFiles = async (filesRecord) => {
+    try {
+      const db = await openDraftDb();
+      if (!db) return;
+      await new Promise((resolve, reject) => {
+        const tx = db.transaction(DRAFT_STORE_NAME, 'readwrite');
+        tx.objectStore(DRAFT_STORE_NAME).put(filesRecord, 'draft');
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); reject(tx.error); };
+      });
+    } catch (_) {
+      // Ignore storage quota / private-mode IndexedDB errors
+    }
+  };
+
+  const getDraftFiles = async () => {
+    try {
+      const db = await openDraftDb();
+      if (!db) return null;
+      return await new Promise((resolve, reject) => {
+        const tx = db.transaction(DRAFT_STORE_NAME, 'readonly');
+        const req = tx.objectStore(DRAFT_STORE_NAME).get('draft');
+        req.onsuccess = () => { db.close(); resolve(req.result || null); };
+        req.onerror = () => { db.close(); reject(req.error); };
+      });
+    } catch (_) {
+      return null;
+    }
+  };
+
+  const clearDraft = async () => {
+    if (isEditMode) return;
+    localStorage.removeItem(DRAFT_STORAGE_KEY);
+    try {
+      const db = await openDraftDb();
+      if (!db) return;
+      await new Promise((resolve) => {
+        const tx = db.transaction(DRAFT_STORE_NAME, 'readwrite');
+        tx.objectStore(DRAFT_STORE_NAME).delete('draft');
+        tx.oncomplete = () => { db.close(); resolve(); };
+        tx.onerror = () => { db.close(); resolve(); };
+      });
+    } catch (_) {}
+  };
+
+  function saveDraft() {
+    if (isEditMode || isRestoringDraft) return;
+
+    const fields = {};
+    DRAFT_FIELD_NAMES.forEach((name) => {
+      if (form.elements[name]) fields[name] = form.elements[name].value;
+    });
+
+    const blocks = Array.from(configList.querySelectorAll('.config-block'));
+    const configurations = blocks.map((block) => ({
+      configuration_name: block.querySelector('[data-field="configuration_name"]').value,
+      area_sqft: block.querySelector('[data-field="area_sqft"]').value,
+      total_units: block.querySelector('[data-field="total_units"]').value,
+      available_units: block.querySelector('[data-field="available_units"]').value,
+      price: block.querySelector('[data-field="price"]').value,
+    }));
+
+    try {
+      localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({
+        userId: currentUserId,
+        step: currentStep,
+        fields,
+        configurations,
+      }));
+    } catch (_) {}
+
+    const floorPlans = blocks.map((block) => block.querySelector('[data-field="floor_plan_file"]').files[0] || null);
+    const media = {
+      image: step4Media.image.filter((m) => m.kind === 'file').map((m) => m.file),
+      video: step4Media.video.filter((m) => m.kind === 'file').map((m) => m.file),
+      tour_360: step4Media.tour_360.filter((m) => m.kind === 'file').map((m) => m.file),
+    };
+    const docs = {};
+    Object.entries(step5Docs).forEach(([docType, entry]) => {
+      if (entry.kind === 'file') docs[docType] = entry.file;
+    });
+
+    putDraftFiles({ floorPlans, media, docs });
+  }
+
+  const restoreDraft = async () => {
+    if (isEditMode) return;
+    let draft = null;
+    try {
+      const raw = localStorage.getItem(DRAFT_STORAGE_KEY);
+      if (raw) draft = JSON.parse(raw);
+    } catch (_) {}
+
+    if (!draft) return;
+
+    if (currentUserId !== null && draft.userId !== currentUserId) {
+      await clearDraft();
+      return;
+    }
+
+    isRestoringDraft = true;
+    try {
+      if (draft.fields) {
+        DRAFT_FIELD_NAMES.forEach((name) => {
+          if (form.elements[name] && draft.fields[name] !== undefined) {
+            form.elements[name].value = draft.fields[name];
+          }
+        });
+        if (draft.fields.latitude && draft.fields.longitude && coordsLabel) {
+          coordsLabel.textContent = `Pinned: ${draft.fields.latitude}, ${draft.fields.longitude}`;
+          setMapPin(Number(draft.fields.latitude), Number(draft.fields.longitude));
+        }
+      }
+
+      if (Array.isArray(draft.configurations) && draft.configurations.length > 0) {
+        configList.innerHTML = '';
+        draft.configurations.forEach((cfg) => addConfigBlock(cfg));
+      }
+
+      const filesRecord = await getDraftFiles();
+      if (filesRecord) {
+        if (Array.isArray(filesRecord.floorPlans)) {
+          const blocks = configList.querySelectorAll('.config-block');
+          filesRecord.floorPlans.forEach((file, idx) => {
+            const block = blocks[idx];
+            if (!file || !block) return;
+            const input = block.querySelector('[data-field="floor_plan_file"]');
+            const dt = new DataTransfer();
+            dt.items.add(file);
+            input.files = dt.files;
+            input.dispatchEvent(new Event('change'));
+          });
+        }
+
+        if (filesRecord.media) {
+          ['image', 'video', 'tour_360'].forEach((type) => {
+            if (Array.isArray(filesRecord.media[type]) && filesRecord.media[type].length > 0) {
+              step4Media[type] = filesRecord.media[type].map((file) => ({ kind: 'file', file }));
+              renderMediaPreviews(type);
+            }
+          });
+        }
+
+        if (filesRecord.docs) {
+          Object.entries(filesRecord.docs).forEach(([docType, file]) => {
+            if (file) {
+              step5Docs[docType] = { kind: 'file', file };
+              renderDocPreview(docType);
+            }
+          });
+        }
+      }
+
+      const targetStep = Number(draft.step);
+      if (targetStep >= 1 && targetStep <= 6) {
+        if (targetStep === 6) populateReview();
+        goToStep(targetStep);
+      }
+    } finally {
+      isRestoringDraft = false;
+    }
+  };
+
+  if (!isEditMode) {
+    form.addEventListener('input', saveDraft);
+    form.addEventListener('change', saveDraft);
+    restoreDraft();
   }
 </script>

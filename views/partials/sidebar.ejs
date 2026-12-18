@@ -65,9 +65,25 @@
 
 <script src="/axios/axios.min.js"></script>
 <script>
+  const clearPropertyDraftOnLogout = () => {
+    localStorage.removeItem('add_property_draft_v1');
+    if (!window.indexedDB) return Promise.resolve();
+    return new Promise((resolve) => {
+      try {
+        const req = indexedDB.deleteDatabase('add_property_draft_db');
+        req.onsuccess = () => resolve();
+        req.onerror = () => resolve();
+        req.onblocked = () => resolve();
+      } catch (_) {
+        resolve();
+      }
+    });
+  };
+
   document.getElementById('logout-btn')?.addEventListener('click', async () => {
     try {
       await axios.post('/api/v1/auth/logout');
+      await clearPropertyDraftOnLogout();
       window.location.href = '/login';
     } catch (error) {
       console.error('Logout failed:', error);
